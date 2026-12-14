@@ -3,7 +3,7 @@
 //
 // Request: POST { action, ...params }   (tylko dla zalogowanych)
 //
-//   action: "sync-videos"   { channel, only? }   only: np. "pilates, joga, stretching" — z kanału tylko te rodzaje treningów
+//   action: "sync-videos"   { channel, only? }   tylko administratorka (app_metadata.role = "admin")   only: np. "pilates, joga, stretching" — z kanału tylko te rodzaje treningów
 //     channel: link do kanału (https://www.youtube.com/@nazwa), "@nazwa" albo id "UC…".
 //     Pobiera filmy z kanału przez YouTube Data API i zapisuje je w tabeli videos.
 //     Pomija Shorts i filmy krótsze niż 3 minuty. Potem AI (OpenAI) sprawdza tytuł,
@@ -488,11 +488,13 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   try {
     if (req.method !== 'POST') throw new HttpError(405, 'Użyj POST.')
-    const { supabase } = await getUserClient(req)
+    const { supabase, user } = await getUserClient(req)
     const body = await req.json().catch(() => ({}))
 
     switch (body.action) {
       case 'sync-videos':
+        // Kanały i filmy w bazie zmienia tylko administratorka (rola nadana w Supabase, nie przez użytkownika).
+        if (user.app_metadata?.role !== 'admin') throw new HttpError(403, 'Tylko administratorka może pobierać filmy z kanałów.')
         return json(await syncVideos(body))
       case 'recommend':
         return json(await recommend(body, supabase))

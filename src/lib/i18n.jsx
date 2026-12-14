@@ -170,6 +170,7 @@ const DICT = {
   'library.found': ['Znaleziono: {n}', 'Found: {n}'],
   'library.clear': ['Wyczyść filtry', 'Clear filters'],
   'library.noMatch': ['Żaden film nie pasuje do tych filtrów.', 'No videos match these filters.'],
+  'library.emptyUser': ['Biblioteka jest jeszcze pusta. Zajrzyj później.', 'The library is still empty. Check back later.'],
   'library.empty': ['Brak filmów. Kliknij „Pobierz filmy ze wszystkich kanałów”.', 'No videos yet. Click “Fetch videos from all channels”.'],
 
   // Ulubione

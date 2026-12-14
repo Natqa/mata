@@ -11,6 +11,8 @@ import { DEFAULT_CHANNELS, channelLabel, channelOnly } from '@/lib/channels'
 import { useFavorites } from '@/lib/favorites'
 import { isMockVideo, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { useAuth } from '@/context/AuthContext'
+import { isAdmin } from '@/lib/admin'
 
 /** Ikona YouTube w stylu lucide (lucide nie ma już ikon marek). */
 function YoutubeIcon(props) {
@@ -61,6 +63,8 @@ export function LibraryPage() {
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
   const { t } = useT()
+  const { user } = useAuth()
+  const admin = isAdmin(user)
   // filtry (zawsze widoczne): rodzaj, prowadząca, czas trwania, intensywność + wyszukiwanie
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -150,6 +154,8 @@ export function LibraryPage() {
         {t('library.lead')}
       </PageHeader>
 
+      {/* Kanały i pobieranie filmów widzi tylko administratorka */}
+      {admin && (
       <section className="uui-panel flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-col gap-1">
           <h2 className="uui-heading text-lg leading-7">{t('library.channels')}</h2>
@@ -185,6 +191,7 @@ export function LibraryPage() {
           </button>
         </div>
       </section>
+      )}
 
       {/* Filtry i wyszukiwanie, zawsze widoczne (wzór: katalog Wytchnienie Studio) */}
       {videos?.length > 0 && (
@@ -247,7 +254,7 @@ export function LibraryPage() {
           {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-video rounded-xl bg-[var(--uui-thumb)]" />)}
         </div>
       ) : videos.length === 0 ? (
-        <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.empty')}</p>
+        <p className="text-sm text-[var(--uui-text-tertiary)]">{t(admin ? 'library.empty' : 'library.emptyUser')}</p>
       ) : (
         <>
         {filtering && (
