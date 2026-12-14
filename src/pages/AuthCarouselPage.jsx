@@ -132,7 +132,7 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
           <img key={i} src={warm ? WARM_PHOTOS[i] : s.photo} alt="" aria-hidden
             className={`absolute inset-0 size-full object-cover ${s.position} transition-opacity duration-1000 ease-out ${i === index ? 'opacity-100' : 'opacity-0'}`} />
         ))}
-        {dark && <div aria-hidden className="absolute inset-0 bg-[rgb(12_17_29/0.12)]" />}
+        {dark && <div aria-hidden className="absolute inset-0 bg-[rgb(38_38_36/0.12)]" />}
 
         <AiMessage text={t(SLIDES[index].prompt)} />
 

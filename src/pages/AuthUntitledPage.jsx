@@ -189,7 +189,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
         <div aria-hidden className="relative hidden w-1/2 overflow-hidden rounded-[24px] bg-[#d9d7d2] lg:block">
           <img src={matPhoto} alt="" className="absolute inset-0 size-full object-cover object-[45%_38%]" />
           <div className="absolute inset-0"><div className="mat-texture size-full" /></div>
-          {dark && <div className="absolute inset-0 bg-[rgb(12_17_29/0.12)]" />}
+          {dark && <div className="absolute inset-0 bg-[rgb(38_38_36/0.12)]" />}
         </div>
       )}
     </div>

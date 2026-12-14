@@ -339,18 +339,19 @@
   color-scheme: light;
 }
 .uui.dark {
-  --uui-bg: #0c111d;
-  --uui-bg-secondary: #161b26;
-  --uui-border: #333741;
-  --uui-border-secondary: #1f242f;
-  --uui-text-primary: #f5f5f6;
-  --uui-text-secondary: #cecfd2;
-  --uui-text-tertiary: #94969c;
-  --uui-placeholder: #85888e;
-  --uui-btn: #f5f5f6;
+  /* ciepłe grafitowe szarości (jak tryb ciemny w aplikacji Claude), zamiast granatowych Gray z Untitled UI */
+  --uui-bg: #262624;
+  --uui-bg-secondary: #30302e;
+  --uui-border: #4a4945;
+  --uui-border-secondary: #3a3936;
+  --uui-text-primary: #faf9f5;
+  --uui-text-secondary: #dcd9d0;
+  --uui-text-tertiary: #a6a39a;
+  --uui-placeholder: #8a877f;
+  --uui-btn: #faf9f5;
   --uui-btn-hover: #ffffff;
-  --uui-btn-text: #0c111d;
-  --uui-ring: #1f242f;
+  --uui-btn-text: #262624;
+  --uui-ring: #3a3936;
   --uui-error: #f97066;
   --uui-favorite: #fd6f8e; /* Rose 400 */
   --uui-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
@@ -557,8 +558,8 @@
 }
 .carousel-dot:hover::before { background: #667085; }
 .carousel-dot[aria-current="true"]::before { width: 28px; background: #14202b; }
-.uui.dark .carousel-dot[aria-current="true"]::before { background: #f5f5f6; }
-.uui.dark .carousel-dot::before { background: #85888e; }
+.uui.dark .carousel-dot[aria-current="true"]::before { background: #faf9f5; }
+.uui.dark .carousel-dot::before { background: #8a877f; }
 .carousel-dot:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--uui-ring); }
 @media (prefers-reduced-motion: reduce) {
   .carousel-dot::before { transition: none; }
@@ -589,8 +590,8 @@
   --uui-success-text: #067647;
 }
 .uui.dark {
-  --uui-thumb: #1f242f;
-  --uui-icon: #85888e;
+  --uui-thumb: #30302e;
+  --uui-icon: #8a877f;
   --uui-success-bg: #053321;
   --uui-success-border: #085d3a;
   --uui-success-text: #75e0a7;
