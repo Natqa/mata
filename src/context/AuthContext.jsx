@@ -11,6 +11,8 @@ export function AuthProvider({ children }) {
     auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
+      // Raz przy wejściu odświeżamy sesję, żeby zmiany ról (np. admin) z Supabase działały bez ponownego logowania.
+      if (data.session && auth.refreshSession) auth.refreshSession().catch(() => {})
     })
     const { data: listener } = auth.onAuthStateChange((_event, next) => setSession(next))
     return () => listener.subscription.unsubscribe()
