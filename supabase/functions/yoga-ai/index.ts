@@ -53,6 +53,14 @@ function requireEnv(name: string) {
   return value
 }
 
+/**
+ * Skraca tekst do n znaków bez przecinania emoji (pół emoji psuje JSON wysyłany do OpenAI)
+ * i usuwa osierocone połówki znaków, które mogły zostać w bazie.
+ */
+function cut(text: string | null | undefined, n: number) {
+  return Array.from(text ?? '').slice(0, n).join('').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
+}
+
 const OPENAI_MODEL = () => Deno.env.get('OPENAI_MODEL') || 'gpt-6-luna'
 
 /** Sprawdza sesję. Zwrócony klient działa jako ta osoba, więc RLS obowiązuje. */
@@ -151,7 +159,7 @@ async function syncVideos(body: Record<string, unknown>) {
         channel_id: channel.id,
         channel_title: channel.snippet.title,
         title: v.snippet.title,
-        description: (v.snippet.description ?? '').slice(0, 2000),
+        description: cut(v.snippet.description, 2000),
         duration_sec: duration,
         thumbnail_url: (thumbs.maxres ?? thumbs.high ?? thumbs.medium ?? thumbs.default)?.url ?? null,
         published_at: v.snippet.publishedAt,
@@ -259,7 +267,7 @@ async function classifyVideos(rows: { id: string; title: string; description: st
     const batch = rows.slice(i, i + FILTER_BATCH)
     const list = batch
       .map((v) => {
-        const desc = (v.description ?? '').replace(/\s+/g, ' ').slice(0, 300)
+        const desc = cut((v.description ?? '').replace(/\s+/g, ' '), 300)
         return `${v.id} | ${Math.round(v.duration_sec / 60)} min | ${v.title} | ${desc}`
       })
       .join('\n')
@@ -385,8 +393,8 @@ async function ratingHistory(supabase: SupabaseClient, videos: VideoRow[]) {
     .map((s) => {
       const v = byId.get(s.rated_video_id ?? s.video_id)
       if (!v) return null
-      const note = s.rating_note ? ` — notatka: "${s.rating_note.slice(0, 200)}"` : ''
-      return `- ${s.rating}/5 | ${v.id} | ${v.channel_title} | ${v.title} | nastrój wtedy: "${s.mood.slice(0, 120)}"${note}`
+      const note = s.rating_note ? ` — notatka: "${cut(s.rating_note, 200)}"` : ''
+      return `- ${s.rating}/5 | ${v.id} | ${v.channel_title} | ${v.title} | nastrój wtedy: "${cut(s.mood, 120)}"${note}`
     })
     .filter(Boolean)
     .join('\n')
@@ -408,7 +416,7 @@ async function favoriteList(supabase: SupabaseClient, videos: VideoRow[]) {
 }
 
 async function recommend(body: Record<string, unknown>, supabase: SupabaseClient) {
-  const mood = String(body.mood ?? '').trim().slice(0, 1000)
+  const mood = cut(String(body.mood ?? '').trim(), 1000)
   if (!mood) throw new HttpError(400, 'Napisz, jak się dziś czujesz.')
   const maxMinutes = Number(body.maxMinutes) > 0 ? Math.round(Number(body.maxMinutes)) : null
   const lang = body.lang === 'en' ? 'en' : 'pl'
@@ -429,7 +437,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
   const list = videos
     .map((v) => {
       const min = Math.round((v.duration_sec ?? 0) / 60)
-      const desc = (v.description ?? '').replace(/\s+/g, ' ').slice(0, 160)
+      const desc = cut((v.description ?? '').replace(/\s+/g, ' '), 160)
       return `${v.id} | ${min} min | ${v.category ?? '?'} | ${v.intensity ? `intensywność ${v.intensity}/4` : 'intensywność ?'} | ${v.channel_title} | ${v.title} | ${desc}`
     })
     .join('\n')
