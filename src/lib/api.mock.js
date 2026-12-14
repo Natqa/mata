@@ -128,3 +128,23 @@ export async function recommend({ mood, maxMinutes }) {
   updateDb((d) => d.sessions.push(session))
   return session
 }
+
+// ---------------------------------------------------------------- ulubione --
+
+export async function listFavoriteIds() {
+  await delay(100)
+  const userId = currentUserId()
+  return readDb()
+    .favorites.filter((f) => f.user_id === userId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((f) => f.video_id)
+}
+
+export async function setFavorite(videoId, on) {
+  await delay(100)
+  const userId = currentUserId()
+  updateDb((db) => {
+    db.favorites = db.favorites.filter((f) => !(f.user_id === userId && f.video_id === videoId))
+    if (on) db.favorites.push({ user_id: userId, video_id: videoId, created_at: new Date().toISOString() })
+  })
+}

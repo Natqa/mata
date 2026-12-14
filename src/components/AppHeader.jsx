@@ -1,7 +1,9 @@
+import { Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/Logo'
+import { SiteFooter } from '@/components/SiteFooter'
 import { UserMenu } from '@/components/UserMenu'
+import { useUuiTheme } from '@/lib/uuiTheme'
 
 const LINKS = [
   { to: '/', label: 'Dobierz', end: true },
@@ -9,33 +11,56 @@ const LINKS = [
   { to: '/biblioteka', label: 'Biblioteka' },
 ]
 
-export function AppHeader() {
+/** Nagłówek w stylu Untitled UI (jak ekran logowania): logo, nawigacja, tryb jasny/ciemny, konto. */
+export function AppHeader({ dark, onToggleTheme }) {
   return (
-    <header className="flex items-center justify-between gap-4">
-      <nav className="flex items-center gap-4 sm:gap-12" aria-label="Główna">
-        <Logo />
-        <div className="flex items-center gap-1">
-          {LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.end}>
-              {({ isActive }) => (
-                <Button asChild variant="ghost" data-active={isActive} className="px-3 sm:px-4">
-                  <span aria-current={isActive ? 'page' : undefined}>{l.label}</span>
-                </Button>
-              )}
-            </NavLink>
-          ))}
+    <header className="border-b border-[var(--uui-border-secondary)] bg-[var(--uui-bg)]">
+      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <nav className="flex items-center gap-4 sm:gap-6" aria-label="Główna">
+          <Logo />
+          <div className="flex items-center gap-1">
+            {LINKS.map((l) => (
+              <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item px-2.5 text-sm sm:px-3 sm:text-base">
+                {l.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={onToggleTheme}
+            aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'}
+            className="uui-button uui-button-secondary uui-button-icon">
+            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+          </button>
+          <UserMenu dark={dark} />
         </div>
-      </nav>
-      <UserMenu />
+      </div>
     </header>
   )
 }
 
 export function PageShell({ children }) {
+  const [dark, toggleTheme] = useUuiTheme()
   return (
-    <div className="mx-auto flex min-h-svh max-w-[1200px] flex-col gap-10 p-4 sm:p-6">
-      <AppHeader />
-      <main className="flex flex-1 flex-col gap-10 pb-20">{children}</main>
+    <div className={`uui ${dark ? 'dark' : ''} flex min-h-svh flex-col bg-[var(--uui-bg)] text-[var(--uui-text-primary)] transition-colors duration-300`}>
+      <AppHeader dark={dark} onToggleTheme={toggleTheme} />
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">{children}</main>
+      <footer className="border-t border-[var(--uui-border-secondary)]">
+        <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6"><SiteFooter /></div>
+      </footer>
+    </div>
+  )
+}
+
+/** Nagłówek strony: tytuł 30/38 i tekst pomocniczy (jak "Sprawdzone przeze mnie" na logowaniu). */
+export function PageHeader({ title, children, actions }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="uui-page-title">{title}</h1>
+        {children && <p className="text-base text-[var(--uui-text-tertiary)]">{children}</p>}
+      </div>
+      {actions}
     </div>
   )
 }

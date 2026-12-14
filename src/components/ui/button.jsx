@@ -14,7 +14,7 @@ const buttonVariants = cva(
         // Grey pill on white (e.g. "Proofread", "Generate").
         secondary: "bg-surface text-foreground hover:bg-surface-strong",
         // Darker grey pill on grey panels (details sidebar).
-        surface: "bg-surface-strong text-foreground hover:bg-[#dadada]",
+        surface: "bg-surface-strong text-foreground hover:bg-[#d8bdb8]",
         // Text-only pill that shows grey on hover (nav, "Cancel").
         ghost:
           "text-foreground hover:bg-surface aria-expanded:bg-surface data-[active=true]:bg-surface",

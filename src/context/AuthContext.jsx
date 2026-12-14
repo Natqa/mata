@@ -24,7 +24,12 @@ export function AuthProvider({ children }) {
       signIn: (email, password) => auth.signInWithPassword({ email, password }),
       signUp: (email, password) =>
         auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } }),
+      // Google przez Supabase OAuth: przekierowanie do Google i powrót do aplikacji już zalogowanym.
+      signInWithGoogle: () =>
+        auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } }),
       signOut: () => auth.signOut(),
+      // Dane profilu (imię, nazwisko) w user_metadata konta Supabase.
+      updateProfile: (data) => auth.updateUser({ data }),
     }),
     [session, loading],
   )

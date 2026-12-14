@@ -14,7 +14,7 @@ export function UserAvatar({ url, name, size = 'default', className }) {
     // Root font size = avatar size, so the initial scales with it (0.45em).
     <Avatar size={size} className={cn('after:hidden', FONT[size], className)}>
       {url && <AvatarImage src={url} alt="" />}
-      <AvatarFallback className="bg-black text-[0.45em] font-medium text-white">
+      <AvatarFallback className="bg-primary text-[0.45em] font-medium text-white">
         {initial}
       </AvatarFallback>
     </Avatar>

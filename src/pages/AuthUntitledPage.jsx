@@ -1,0 +1,209 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
+import matPhoto from '@/assets/login-uui-mat-bw.jpg'
+import { GoogleIcon } from '@/components/GoogleIcon'
+import { LogoMark } from '@/components/Logo'
+import { SiteFooter } from '@/components/SiteFooter'
+import { useAuth } from '@/context/AuthContext'
+import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoUser } from '@/lib/mock/store'
+import { isMockMode } from '@/lib/supabase'
+
+const COPY = {
+  login: {
+    title: 'Zaloguj się na konto',
+    lead: 'Dobrze Cię widzieć! Wpisz swoje dane.',
+    submit: 'Zaloguj się',
+    busy: 'Logowanie…',
+    google: 'Zaloguj się przez Google',
+    switchText: 'Nie masz konta?',
+    switchLink: 'Zarejestruj się',
+    switchTo: '/signup-uui',
+  },
+  signup: {
+    title: 'Załóż konto',
+    lead: 'Rozwiń matę. Trening dobierzemy do nastroju.',
+    submit: 'Załóż konto',
+    busy: 'Zakładanie konta…',
+    google: 'Zarejestruj się przez Google',
+    switchText: 'Masz już konto?',
+    switchLink: 'Zaloguj się',
+    switchTo: '/login-uui',
+  },
+}
+
+const THEME_KEY = 'mata-uui-theme'
+
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY)
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch { /* brak dostępu do localStorage */ }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+/**
+ * Kopia logowania w stylu Untitled UI (Figma 74:37 / 74:71): białe tło (w trybie
+ * ciemnym Gray 950), formularz po lewej, po prawej czarno-białe zdjęcie
+ * z fakturą maty do jogi. mode: 'login' | 'signup'
+ */
+export function AuthUntitledPage({ mode, suffix = '', panel, copyOverride, cardWidth = 'max-w-[360px]', bgClass = '', sideClass = '' }) {
+  const { signIn, signUp, signInWithGoogle } = useAuth()
+  const [theme, setTheme] = useState(initialTheme)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const copy = { ...COPY[mode], ...copyOverride?.[mode] }
+  const dark = theme === 'dark'
+
+  useEffect(() => {
+    try { localStorage.setItem(THEME_KEY, theme) } catch { /* bez zapisu */ }
+  }, [theme])
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError(null)
+    setNotice(null)
+    setBusy(true)
+    const { data, error: authError } = mode === 'login' ? await signIn(email, password) : await signUp(email, password)
+    setBusy(false)
+    if (authError) return setError(authError.message)
+    if (mode === 'signup' && !data.session) {
+      setNotice('Sprawdź skrzynkę i potwierdź adres email. Potem się zaloguj.')
+    }
+  }
+
+  async function handleGoogle() {
+    setError(null)
+    setBusy(true)
+    // Supabase przekierowuje do Google; po powrocie sesja jest już w adresie strony.
+    const { error: authError } = await signInWithGoogle()
+    if (authError) {
+      setBusy(false)
+      setError(authError.message.includes('provider is not enabled')
+        ? 'Logowanie przez Google nie jest jeszcze włączone w Supabase.'
+        : authError.message)
+    }
+  }
+
+  async function handleDemo() {
+    setError(null)
+    setBusy(true)
+    await ensureDemoUser()
+    const { error: authError } = await signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    if (authError) setError(authError.message)
+    setBusy(false)
+  }
+
+  return (
+    <div className={`uui ${dark ? 'dark' : ''} ${bgClass} ${sideClass} flex min-h-svh gap-6 bg-[var(--uui-bg)] p-4 text-[var(--uui-text-primary)] transition-colors duration-300 sm:p-6 lg:h-svh`}>
+      <div className="flex flex-1 flex-col">
+        <div className="flex items-center justify-between">
+          <Link to={`/login-uui${suffix}`} aria-label="Mata — strona główna"
+            className="rounded-[12px] outline-none focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+            <LogoMark />
+          </Link>
+          <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')}
+            aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'}
+            className="uui-btn uui-btn-secondary size-10 w-10 p-0">
+            {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+          </button>
+        </div>
+
+        <div className="flex flex-1 items-center justify-center py-12">
+          <div className={`uui-card flex w-full ${cardWidth} flex-col gap-8`}>
+            <div className="flex flex-col gap-3">
+              <h1 className="font-sans text-[30px] leading-[38px] font-semibold tracking-normal whitespace-pre-line">{copy.title}</h1>
+              <p className="text-base text-[var(--uui-text-tertiary)]">{copy.lead}</p>
+            </div>
+
+            {/* Najpierw Google, potem email (wzór logowania Untitled UI) */}
+            <div className="flex flex-col gap-6">
+              <button type="button" disabled={busy} onClick={handleGoogle} className="uui-btn uui-btn-secondary" style={{ gap: 12 }}>
+                <GoogleIcon />
+                {copy.google}
+              </button>
+              <div className="flex items-center gap-2" role="separator" aria-label="lub">
+                <span className="h-px flex-1 bg-[var(--uui-border-secondary)]" />
+                <span className="text-sm text-[var(--uui-text-tertiary)]" aria-hidden>lub</span>
+                <span className="h-px flex-1 bg-[var(--uui-border-secondary)]" />
+              </div>
+            </div>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="email" className="text-sm font-medium text-[var(--uui-text-secondary)]">Email</label>
+                  <input id="email" type="email" required autoComplete="email" placeholder="Wpisz swój email"
+                    className="uui-input" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="password" className="text-sm font-medium text-[var(--uui-text-secondary)]">Hasło</label>
+                  <div className="relative">
+                    <input id="password" type={showPassword ? 'text' : 'password'} required minLength={6}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      placeholder="••••••••" aria-describedby="password-hint"
+                      className="uui-input pr-11" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    {/* podgląd hasła */}
+                    <button type="button" onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Ukryj hasło' : 'Pokaż hasło'} aria-pressed={showPassword} aria-controls="password"
+                      className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md text-[var(--uui-text-tertiary)] outline-none hover:text-[var(--uui-text-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+                      {showPassword ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+                    </button>
+                  </div>
+                  <p id="password-hint" className="text-sm text-[var(--uui-text-tertiary)]">Co najmniej 6 znaków.</p>
+                </div>
+              </div>
+
+              {error && <p role="alert" className="text-sm text-[var(--uui-error)]">{error}</p>}
+              {notice && (
+                <p role="status" className="rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4 text-sm leading-5">
+                  {notice}
+                </p>
+              )}
+
+              <div className="flex flex-col gap-3">
+                <button type="submit" disabled={busy} className="uui-btn uui-btn-primary">
+                  {busy ? copy.busy : copy.submit}
+                </button>
+                {isMockMode && (
+                  <button type="button" disabled={busy} onClick={handleDemo} className="uui-btn uui-btn-secondary">
+                    Wejdź na konto demo
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <p className="text-center text-sm text-[var(--uui-text-tertiary)]">
+              {copy.switchText}{' '}
+              <Link to={copy.switchTo + suffix} replace
+                className="rounded-sm font-semibold text-[var(--uui-text-secondary)] underline-offset-4 outline-none hover:underline focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+                {copy.switchLink}
+              </Link>
+            </p>
+
+            {isMockMode && (
+              <p className="rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4 text-sm leading-5 text-[var(--uui-text-tertiary)]">
+                <span className="font-semibold text-[var(--uui-text-secondary)]">Tryb mock.</span> Supabase nie jest
+                podłączony, więc dane zostają w tej przeglądarce. Konto demo: {DEMO_EMAIL} / {DEMO_PASSWORD}.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <SiteFooter />
+      </div>
+
+      {panel ? panel(dark) : (
+        /* Zdjęcie: czarno-białe, z fakturą maty (ta sama nakładka mat-texture co na /login), bez ruchu. */
+        <div aria-hidden className="relative hidden w-1/2 overflow-hidden rounded-[24px] bg-[#d9d7d2] lg:block">
+          <img src={matPhoto} alt="" className="absolute inset-0 size-full object-cover object-[45%_38%]" />
+          <div className="absolute inset-0"><div className="mat-texture size-full" /></div>
+          {dark && <div className="absolute inset-0 bg-[rgb(12_17_29/0.12)]" />}
+        </div>
+      )}
+    </div>
+  )
+}

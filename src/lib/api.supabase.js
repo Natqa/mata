@@ -89,3 +89,19 @@ export async function recommend({ mood, maxMinutes }) {
   const { session } = await invoke('recommend', { mood, maxMinutes })
   return session
 }
+
+// ---------------------------------------------------------------- ulubione --
+// Tabela favorites (migracja 003_favorites.sql). RLS: każda osoba widzi tylko swoje.
+
+export async function listFavoriteIds() {
+  const rows = check(await supabase.from('favorites').select('video_id').order('created_at', { ascending: false }))
+  return rows.map((r) => r.video_id)
+}
+
+export async function setFavorite(videoId, on) {
+  if (on) {
+    check(await supabase.from('favorites').upsert({ video_id: videoId }, { onConflict: 'user_id,video_id', ignoreDuplicates: true }))
+  } else {
+    check(await supabase.from('favorites').delete().eq('video_id', videoId))
+  }
+}

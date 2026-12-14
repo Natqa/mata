@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import loginPhoto from '@/assets/login-photo.jpg'
 import { Logo } from '@/components/Logo'
 import { useAuth } from '@/context/AuthContext'
 import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoUser } from '@/lib/mock/store'
@@ -13,10 +14,26 @@ const COPY = {
   signup: { title: 'Rozwiń matę', submit: 'Załóż konto', busy: 'Zakładanie konta…' },
 }
 
-const MOODS = ['zmęczenie', 'stres', 'energia', 'sztywny kark', 'bez snu', 'motywacja']
 
-/** Logowanie i rejestracja. mode: 'login' | 'signup' */
-export function AuthPage({ mode }) {
+// Kształt ramki zdjęcia: 'bleed' = zaokrąglone z lewej i wychodzące poza prawą krawędź,
+// 'arch' = łuk (jak zaokrąglone lustra w sali), wyśrodkowany w prawej połowie.
+const PHOTO_FRAME = {
+  bleed: { panel: 'lg:-my-6 lg:-mr-6', frame: 'ml-auto h-[80%] w-[94%] rounded-l-[48px]', caption: 'inset-x-6 bottom-6' },
+  arch: { panel: '', frame: 'mx-auto h-[86%] w-[min(560px,78%)] rounded-t-[999px] rounded-b-[40px]', caption: 'inset-x-5 bottom-5' },
+}
+
+const DEFAULT_PHOTO = {
+  src: loginPhoto,
+  alt: 'Dziewczyna z długimi ciemnymi włosami w ruchu przypominającym obrót w tańcu, poruszone zdjęcie jak ze starej kliszy',
+  position: 'object-[45%_32%]',
+}
+
+/**
+ * Logowanie i rejestracja. mode: 'login' | 'signup'
+ * Kopie strony (inna paleta, inne zdjęcie) podają: themeClass, photo, basePath.
+ */
+export function AuthPage({ mode, themeClass = '', photo = DEFAULT_PHOTO, basePath = '', photoShape = 'bleed' }) {
+  const shape = PHOTO_FRAME[photoShape]
   const { signIn, signUp } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,9 +65,9 @@ export function AuthPage({ mode }) {
   }
 
   return (
-    <div className="flex min-h-svh gap-6 p-4 sm:p-6 lg:h-svh">
+    <div className={`auth-bg ${themeClass} flex min-h-svh gap-6 bg-background text-foreground p-4 sm:p-6 lg:h-svh`}>
       <div className="flex flex-1 flex-col">
-        <Logo to="/login" />
+        <Logo to={`/login${basePath}`} />
         <div className="flex flex-1 items-center justify-center py-12 lg:justify-start lg:pl-12 xl:pl-[124px]">
           <div className="flex w-full max-w-[472px] flex-col gap-12">
             <h1 className="text-[32px] leading-10 font-medium tracking-[-0.64px] sm:text-[40px] sm:leading-12 sm:tracking-[-0.8px]">
@@ -60,10 +77,10 @@ export function AuthPage({ mode }) {
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="flex gap-1" role="tablist" aria-label="Logowanie lub rejestracja">
                 <Button asChild variant="ghost" data-active={mode === 'login'} role="tab" aria-selected={mode === 'login'}>
-                  <Link to="/login" replace>Logowanie</Link>
+                  <Link to={`/login${basePath}`} replace>Logowanie</Link>
                 </Button>
                 <Button asChild variant="ghost" data-active={mode === 'signup'} role="tab" aria-selected={mode === 'signup'}>
-                  <Link to="/signup" replace>Rejestracja</Link>
+                  <Link to={`/signup${basePath}`} replace>Rejestracja</Link>
                 </Button>
               </div>
 
@@ -104,17 +121,18 @@ export function AuthPage({ mode }) {
         </div>
       </div>
 
-      {/* Prawy panel: szara karta jak w Inspiration Board, zamiast zdjęcia "chmurka" nastrojów. */}
-      <div className="hidden w-1/2 flex-col justify-between overflow-hidden rounded-card bg-surface p-16 lg:flex xl:p-24">
-        <p className="text-sm font-medium text-ink-muted">Mata · joga dobrana do nastroju</p>
-        <div className="flex flex-col gap-8">
-          <p className="max-w-[440px] text-[40px] leading-12 font-medium tracking-[-0.8px]">
-            Napisz, jak się czujesz. AI wybierze trening z Twojego ulubionego kanału.
-          </p>
-          <div className="flex max-w-[440px] flex-wrap gap-2">
-            {MOODS.map((m) => (
-              <span key={m} className="rounded-full bg-surface-strong px-4 text-sm leading-10 font-medium">{m}</span>
-            ))}
+      {/* Prawy panel: zdjęcie w ruchu (klimat analogowej kliszy, delikatna faktura maty),
+          wyśrodkowane w pionie, zaokrąglone z lewej i wychodzące poza prawą krawędź ekranu.
+          Podpis na matowej, półprzezroczystej karcie. */}
+      <div className={`relative hidden w-1/2 items-center self-stretch lg:flex ${shape.panel}`}>
+        <div className={`mat-texture relative overflow-hidden bg-surface-strong ${shape.frame}`}>
+          <img src={photo.src} alt={photo.alt}
+            className={`absolute inset-0 size-full object-cover ${photo.position}`} />
+          <div className={`absolute ${shape.caption} flex flex-col gap-1 rounded-[28px] border border-white/20 bg-[var(--caption-glass)] p-6 text-white shadow-[0_8px_32px_var(--caption-shadow)] backdrop-blur-xl`}>
+            <p className="text-[24px] leading-8 font-medium tracking-[-0.3px]">
+              Napisz, jak się czujesz. Dobierzemy trening.
+            </p>
+            <p className="text-sm font-medium text-white/75">Mata · joga dobrana do nastroju</p>
           </div>
         </div>
       </div>

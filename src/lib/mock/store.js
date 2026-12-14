@@ -1,5 +1,5 @@
 // Tryb mock: dane w localStorage tej przeglądarki. Te same reguły co w Supabase:
-// filmy są wspólne, sesje każda osoba widzi tylko swoje.
+// filmy są wspólne, sesje i ulubione każda osoba widzi tylko swoje.
 
 const DB_KEY = 'mata:mock-db:v1'
 
@@ -9,7 +9,7 @@ export const DEMO_PASSWORD = 'demo1234'
 export const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms))
 
 function emptyDb() {
-  return { users: [], videos: [], sessions: [] }
+  return { users: [], videos: [], sessions: [], favorites: [] }
 }
 
 export function readDb() {

@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageShell } from '@/components/AppHeader'
+import { FavoriteButton } from '@/components/FavoriteButton'
 import { FullPageSpinner } from '@/components/FullPageSpinner'
 import { RatingCard } from '@/components/RatingCard'
-import { Button } from '@/components/ui/button'
 import { VideoPlayer, VideoThumb } from '@/components/Video'
 import { getSession, setSessionDone } from '@/lib/api'
+import { useFavorites } from '@/lib/favorites'
 import { dateLabel, isMockVideo, minutes, youtubeUrl } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +18,7 @@ export function SessionPage() {
   const [session, setSession] = useState(null)
   const [error, setError] = useState(null)
   const [activeId, setActiveId] = useState(null)
+  const favorites = useFavorites()
 
   useEffect(() => {
     getSession(id)
@@ -31,7 +33,7 @@ export function SessionPage() {
   if (error) {
     return (
       <PageShell>
-        <p className="text-sm text-destructive">{error}</p>
+        <p className="text-sm text-[var(--uui-error)]">{error}</p>
       </PageShell>
     )
   }
@@ -58,7 +60,7 @@ export function SessionPage() {
   if (!active) {
     return (
       <PageShell>
-        <p className="text-sm text-ink-muted">Film z tej sesji nie jest już w bibliotece.</p>
+        <p className="text-sm text-[var(--uui-text-tertiary)]">Film z tej sesji nie jest już w bibliotece.</p>
       </PageShell>
     )
   }
@@ -68,31 +70,28 @@ export function SessionPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <section className="flex min-w-0 flex-col gap-6">
           <VideoPlayer video={active.video} />
-          <div className="flex flex-col gap-2">
-            <h1 className="text-2xl leading-8 font-medium tracking-[-0.48px]">{active.video.title}</h1>
-            <p className="text-sm text-ink-muted">
+          <div className="flex flex-col gap-1">
+            <h1 className="uui-heading text-2xl leading-8">{active.video.title}</h1>
+            <p className="text-base text-[var(--uui-text-tertiary)]">
               {minutes(active.video.duration_sec)} · {active.video.channel_title}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={toggleDone} variant={done ? 'secondary' : 'default'}>
-              <Check />
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={toggleDone} className={`uui-button ${done ? 'uui-button-secondary' : 'uui-button-primary'}`}>
+              <Check aria-hidden />
               {done ? 'Zrobione' : 'Oznacz jako zrobione'}
-            </Button>
+            </button>
+            <FavoriteButton variant="button" on={favorites.has(active.video.id)} onToggle={() => favorites.toggle(active.video.id)} />
             {!isMockVideo(active.video.id) && (
-              <Button asChild variant="secondary">
-                <a href={youtubeUrl(active.video.id)} target="_blank" rel="noreferrer">
-                  <ExternalLink />
-                  Otwórz na YouTube
-                </a>
-              </Button>
+              <a href={youtubeUrl(active.video.id)} target="_blank" rel="noreferrer" className="uui-button uui-button-secondary">
+                <ExternalLink aria-hidden />
+                Otwórz na YouTube
+              </a>
             )}
-            <Button asChild variant="ghost">
-              <Link to="/">
-                <RotateCcw />
-                Dobierz jeszcze raz
-              </Link>
-            </Button>
+            <Link to="/" className="uui-button uui-button-secondary">
+              <RotateCcw aria-hidden />
+              Dobierz jeszcze raz
+            </Link>
           </div>
           <RatingCard
             key={session.rated_at ?? 'new'}
@@ -102,44 +101,47 @@ export function SessionPage() {
           />
         </section>
 
-        <aside className="flex flex-col gap-4 self-start rounded-card bg-surface p-6">
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium tracking-wide text-ink-muted uppercase">Twój nastrój</span>
-            <p className="text-sm leading-5 font-medium">„{session.mood}”</p>
-            <p className="text-xs text-ink-muted">
+        <aside className="uui-panel flex flex-col gap-5 self-start p-5">
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">Twój nastrój</span>
+            <p className="text-base font-medium text-[var(--uui-text-primary)]">„{session.mood}”</p>
+            <p className="text-sm text-[var(--uui-text-tertiary)]">
               {dateLabel(session.created_at)}
               {session.max_minutes ? ` · do ${session.max_minutes} min` : ''}
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-lg bg-background p-4">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-              <Sparkles className="size-3.5" aria-hidden />
+          <div className="flex flex-col gap-2 rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4">
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--uui-text-secondary)]">
+              <Sparkles className="size-4 text-[var(--uui-text-tertiary)]" aria-hidden />
               {active.main ? 'Dlaczego ten film' : 'Alternatywa'}
             </span>
-            <p className="text-sm leading-5">{active.reason}</p>
+            <p className="text-sm leading-5 text-[var(--uui-text-tertiary)]">{active.reason}</p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium tracking-wide text-ink-muted uppercase">Propozycje</span>
-            {options.map((o) => (
-              <button
-                key={o.video.id}
-                type="button"
-                onClick={() => setActiveId(o.video.id)}
-                aria-pressed={o.video.id === active.video.id}
-                className={cn(
-                  'grid grid-cols-[112px_1fr] items-center gap-3 rounded-lg p-2 text-left transition-colors outline-none hover:bg-surface-strong focus-visible:ring-3 focus-visible:ring-ring/50',
-                  o.video.id === active.video.id && 'bg-surface-strong',
-                )}
-              >
-                <VideoThumb video={o.video} />
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="line-clamp-2 text-sm leading-5 font-medium">{o.video.title}</span>
-                  <span className="text-xs text-ink-muted">{o.main ? 'Wybór AI' : 'Alternatywa'}</span>
-                </span>
-              </button>
-            ))}
+            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">Propozycje</span>
+            {options.map((o) => {
+              const on = o.video.id === active.video.id
+              return (
+                <button
+                  key={o.video.id}
+                  type="button"
+                  onClick={() => setActiveId(o.video.id)}
+                  aria-pressed={on}
+                  className={cn(
+                    'grid grid-cols-[112px_1fr] items-center gap-3 rounded-lg border p-2 text-left transition-colors outline-none hover:bg-[var(--uui-bg-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]',
+                    on ? 'border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)]' : 'border-transparent',
+                  )}
+                >
+                  <VideoThumb video={o.video} className="rounded-md" />
+                  <span className="flex min-w-0 flex-col items-start gap-1">
+                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)]">{o.video.title}</span>
+                    {o.main ? <span className="uui-badge">Wybór AI</span> : <span className="text-sm text-[var(--uui-text-tertiary)]">Alternatywa</span>}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </aside>
       </div>

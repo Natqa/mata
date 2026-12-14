@@ -1,0 +1,26 @@
+import { Heart } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+/**
+ * Serce „ulubione”.
+ * variant="icon": przycisk-ikona (Untitled UI, secondary, sm) — na miniaturze filmu.
+ * variant="button": przycisk z napisem — przy filmie w sesji.
+ */
+export function FavoriteButton({ on, onToggle, variant = 'icon', className }) {
+  const label = on ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'
+  const heart = <Heart aria-hidden className={cn('transition-colors', on && 'fill-[var(--uui-favorite)] text-[var(--uui-favorite)]')} />
+  if (variant === 'button') {
+    return (
+      <button type="button" onClick={onToggle} aria-pressed={on} className={cn('uui-button uui-button-secondary', className)}>
+        {heart}
+        {on ? 'W ulubionych' : 'Dodaj do ulubionych'}
+      </button>
+    )
+  }
+  return (
+    <button type="button" onClick={onToggle} aria-pressed={on} aria-label={label} title={label}
+      className={cn('uui-button uui-button-secondary uui-button-icon uui-favorite-icon', className)}>
+      {heart}
+    </button>
+  )
+}

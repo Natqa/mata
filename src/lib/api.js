@@ -15,4 +15,6 @@ export const {
   rateSession,
   deleteSession,
   recommend,
+  listFavoriteIds,
+  setFavorite,
 } = api

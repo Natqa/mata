@@ -14,7 +14,7 @@ export function StarRating({ value = 0, onChange, size = 'md', className }) {
     return (
       <span className={cn('inline-flex items-center gap-0.5', className)} aria-label={`Ocena ${value} na 5`}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <Star key={n} aria-hidden className={cn(icon, n <= value ? 'fill-current text-foreground' : 'text-icon')} />
+          <Star key={n} aria-hidden className={cn(icon, n <= value ? 'fill-current text-[var(--uui-text-primary)]' : 'text-[var(--uui-border)]')} />
         ))}
       </span>
     )
@@ -34,12 +34,12 @@ export function StarRating({ value = 0, onChange, size = 'md', className }) {
           onFocus={() => setHover(n)}
           onBlur={() => setHover(0)}
           onClick={() => onChange(n)}
-          className="rounded-full p-1 outline-none transition-transform hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="rounded-full p-1 outline-none transition-transform hover:scale-110 focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]"
         >
-          <Star className={cn(icon, n <= shown ? 'fill-current text-foreground' : 'text-icon')} strokeWidth={1.5} />
+          <Star className={cn(icon, n <= shown ? 'fill-current text-[var(--uui-text-primary)]' : 'text-[var(--uui-border)]')} strokeWidth={1.5} />
         </button>
       ))}
-      <span className="ml-2 min-w-[96px] text-sm font-medium text-ink-muted">{RATING_LABELS[shown]}</span>
+      <span className="ml-2 min-w-[96px] text-sm font-medium text-[var(--uui-text-tertiary)]">{RATING_LABELS[shown]}</span>
     </div>
   )
 }

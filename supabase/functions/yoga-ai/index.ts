@@ -6,8 +6,10 @@
 //   action: "sync-videos"   { channel }
 //     channel: link do kanału (https://www.youtube.com/@nazwa), "@nazwa" albo id "UC…".
 //     Pobiera filmy z kanału przez YouTube Data API i zapisuje je w tabeli videos.
-//     Pomija Shorts i filmy krótsze niż 3 minuty.
-//     → { count, channelTitle }
+//     Pomija Shorts i filmy krótsze niż 3 minuty. Potem AI (OpenAI) sprawdza tytuł,
+//     opis i długość i zostawia tylko filmy z ćwiczeniami (bez vlogów, rozmów, Q&A,
+//     zapowiedzi). Odrzucone filmy, które były już w bazie, usuwa.
+//     → { count, skipped, channelTitle }
 //
 //   action: "recommend"     { mood, maxMinutes? }
 //     AI (OpenAI) czyta opis nastroju i listę filmów, wybiera najlepszy trening
@@ -16,7 +18,7 @@
 //
 // Sekrety (Edge Functions → Secrets):
 //   YOUTUBE_API_KEY  wymagany dla sync-videos
-//   OPENAI_API_KEY   wymagany dla recommend
+//   OPENAI_API_KEY   wymagany dla recommend i sync-videos (filtr „tylko ćwiczenia”)
 //   OPENAI_MODEL     opcjonalny, domyślnie "gpt-6-luna"
 // SUPABASE_URL, SUPABASE_ANON_KEY i SUPABASE_SERVICE_ROLE_KEY Supabase dodaje sam.
 
@@ -156,10 +158,92 @@ async function syncVideos(body: Record<string, unknown>) {
     }
   }
 
-  const { error } = await adminClient().from('videos').upsert(rows, { onConflict: 'id' })
-  if (error) throw new HttpError(500, `Zapis filmów nie powiódł się: ${error.message}`)
+  // Tylko filmy z ćwiczeniami: AI ocenia każdy film po tytule, opisie i długości.
+  const rejected = await nonWorkoutIds(rows)
+  const kept = rows.filter((r) => !rejected.has(r.id))
 
-  return { count: rows.length, channelTitle: channel.snippet.title }
+  const admin = adminClient()
+  if (kept.length) {
+    const { error } = await admin.from('videos').upsert(kept, { onConflict: 'id' })
+    if (error) throw new HttpError(500, `Zapis filmów nie powiódł się: ${error.message}`)
+  }
+  // Odrzucone filmy, które trafiły do bazy przy wcześniejszym pobieraniu, usuwamy,
+  // ale tylko te, których nikt nie ma w historii (sessions.video_id → on delete set null
+  // wyczyściłoby film z czyjegoś treningu).
+  if (rejected.size) {
+    const ids = [...rejected]
+    const { data: used } = await admin.from('sessions').select('video_id').in('video_id', ids)
+    // ulubione też chronią film (favorites.video_id → on delete cascade usunąłby serduszko)
+    const { data: faved } = await admin.from('favorites').select('video_id').in('video_id', ids)
+    const inHistory = new Set([...(used ?? []), ...(faved ?? [])].map((s) => s.video_id))
+    const removable = ids.filter((id) => !inHistory.has(id))
+    if (removable.length) {
+      const { error } = await admin.from('videos').delete().in('id', removable)
+      if (error) console.warn('Nie usunięto odrzuconych filmów:', error.message)
+    }
+  }
+
+  return { count: kept.length, skipped: rejected.size, channelTitle: channel.snippet.title }
+}
+
+const WORKOUT_FILTER_INSTRUCTIONS = `Przeglądasz filmy z kanałów YouTube instruktorek jogi, pilatesu i stretchingu.
+Dla każdego filmu zdecyduj, czy to TRENING, czyli film, przy którym widz ćwiczy razem z prowadzącą od początku do końca.
+
+TRENING (workout: true):
+- praktyki jogi, pilatesu, stretchingu, mobilności, ćwiczeń siłowych, rozgrzewki, cool-downu,
+- ćwiczenia na konkretną część ciała (kark, plecy, biodra itd.), poranne i wieczorne sesje,
+- ćwiczenia oddechowe, w których widz aktywnie ćwiczy razem z prowadzącą,
+- odcinki wyzwań i programów (np. „Dzień 3”), jeśli są praktyką do wspólnego ćwiczenia.
+
+NIE TRENING (workout: false):
+- vlogi, rozmowy, podcasty, wywiady, Q&A, opowieści, porady i teoria bez wspólnej praktyki,
+- omówienia jednej pozycji lub techniki bez pełnej sekwencji do ćwiczenia,
+- zapowiedzi, trailery, reklamy kursów, wyjazdów i produktów, ogłoszenia, relacje z wydarzeń,
+- medytacje i relaksacje bez ruchu, przepisy, recenzje sprzętu.
+
+Gdy nie masz pewności, a tytuł lub opis sugeruje wspólną praktykę, wybierz true.
+Zwróć wynik dla każdego id z listy, bez pomijania.`
+
+const WORKOUT_FILTER_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['videos'],
+  properties: {
+    videos: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['id', 'workout'],
+        properties: { id: { type: 'string' }, workout: { type: 'boolean' } },
+      },
+    },
+  },
+}
+
+const FILTER_BATCH = 50
+
+/** Id filmów, które według AI nie są treningami. Film, którego AI nie oceniło, zostaje. */
+async function nonWorkoutIds(rows: { id: string; title: string; description: string; duration_sec: number }[]) {
+  const rejected = new Set<string>()
+  for (let i = 0; i < rows.length; i += FILTER_BATCH) {
+    const batch = rows.slice(i, i + FILTER_BATCH)
+    const list = batch
+      .map((v) => {
+        const desc = (v.description ?? '').replace(/\s+/g, ' ').slice(0, 300)
+        return `${v.id} | ${Math.round(v.duration_sec / 60)} min | ${v.title} | ${desc}`
+      })
+      .join('\n')
+    const result = await openaiJson(
+      `Filmy (id | długość | tytuł | opis):\n${list}`,
+      WORKOUT_FILTER_INSTRUCTIONS,
+      WORKOUT_FILTER_SCHEMA,
+      'workout_filter',
+    )
+    const ids = new Set(batch.map((v) => v.id))
+    for (const v of result.videos ?? []) if (ids.has(v.id) && v.workout === false) rejected.add(v.id)
+  }
+  return rejected
 }
 
 // =============================================================== recommend ==
@@ -185,6 +269,7 @@ Oceny poprzednich treningów (jeśli są):
 - Nisko ocenione (1–2) omijaj, chyba że nic innego nie pasuje. Przeczytaj notatki: mówią, co było nie tak.
 - Ulubiony film możesz polecić ponownie, ale zwykle wybieraj coś nowego w podobnym stylu.
 - Jeśli ocena wpłynęła na wybór, wspomnij o tym krótko w uzasadnieniu.
+- Ulubione filmy mówią, co ta osoba lubi. Szukaj podobnych; sam ulubiony film poleć tylko, gdy wyraźnie pasuje do dzisiejszego nastroju.
 
 Uzasadnienia pisz po polsku, w drugiej osobie, 1–2 krótkie zdania, bez markdown.
 Gdy możesz, unikaj form zależnych od płci.`
@@ -208,7 +293,7 @@ const RECOMMEND_SCHEMA = {
   },
 }
 
-async function openaiJson(input: string) {
+async function openaiJson(input: string, instructions = RECOMMEND_INSTRUCTIONS, schema: object = RECOMMEND_SCHEMA, name = 'recommendation') {
   const res = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
@@ -217,9 +302,9 @@ async function openaiJson(input: string) {
     },
     body: JSON.stringify({
       model: OPENAI_MODEL(),
-      instructions: RECOMMEND_INSTRUCTIONS,
+      instructions,
       input,
-      text: { format: { type: 'json_schema', name: 'recommendation', strict: true, schema: RECOMMEND_SCHEMA } },
+      text: { format: { type: 'json_schema', name, strict: true, schema } },
     }),
   })
   const data = await res.json().catch(() => ({}))
@@ -269,6 +354,21 @@ async function ratingHistory(supabase: SupabaseClient, videos: VideoRow[]) {
     .join('\n')
 }
 
+/** Ulubione filmy tej osoby (RLS) jako tekst do promptu. Bez migracji 003 zwraca pusty tekst. */
+async function favoriteList(supabase: SupabaseClient, videos: VideoRow[]) {
+  const { data, error } = await supabase.from('favorites').select('video_id').limit(30)
+  if (error) {
+    console.warn('Favorites not loaded:', error.message)
+    return ''
+  }
+  const byId = new Map(videos.map((v) => [v.id, v]))
+  return (data ?? [])
+    .map((f) => byId.get(f.video_id))
+    .filter(Boolean)
+    .map((v) => `- ${v!.id} | ${v!.channel_title} | ${v!.title}`)
+    .join('\n')
+}
+
 async function recommend(body: Record<string, unknown>, supabase: SupabaseClient) {
   const mood = String(body.mood ?? '').trim().slice(0, 1000)
   if (!mood) throw new HttpError(400, 'Napisz, jak się dziś czujesz.')
@@ -296,12 +396,16 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
     .join('\n')
 
   const ratings = await ratingHistory(supabase, all)
+  const favorites = await favoriteList(supabase, all)
 
   const input = `Samopoczucie: ${mood}
 Limit czasu: ${maxMinutes ? `${maxMinutes} min` : 'brak'}
 
 Oceny poprzednich treningów tej osoby (1–5):
 ${ratings || 'brak ocen'}
+
+Ulubione filmy tej osoby (lubi ten styl i prowadzące):
+${favorites || 'brak ulubionych'}
 
 Filmy (id | długość | kanał | tytuł | opis):
 ${list}`
