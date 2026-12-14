@@ -97,8 +97,8 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
             <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')}
               aria-label={t(dark ? 'theme.light' : 'theme.dark')}
               className="uui-btn uui-btn-secondary size-10 w-10 p-0">
-              {/* ikona obecnego trybu: jasny = słońce, ciemny = księżyc */}
-              {dark ? <Moon className="size-5" aria-hidden /> : <Sun className="size-5" aria-hidden />}
+              {/* ikona trybu po kliknięciu: jasny = księżyc, ciemny = słońce */}
+              {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
             </button>
           </div>
         </div>
