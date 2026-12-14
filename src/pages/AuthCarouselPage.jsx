@@ -154,11 +154,11 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
   )
 }
 
-export function AuthCarouselPage({ mode, warm = false, margins = false }) {
+export function AuthCarouselPage({ mode, warm = false, margins = false, routes }) {
   // margins: wariant z Figmy (205:2) — 122 px po bokach jak na ekranach po zalogowaniu, zdjęcie 684 px przy 1440.
   const suffix = (warm ? '-karuzela-cieplo' : '-karuzela') + (margins ? '-marginesy' : '')
   return (
-    <AuthUntitledPage mode={mode} suffix={suffix} copyOverride={AI_COPY} cardWidth="max-w-[400px]"
+    <AuthUntitledPage mode={mode} suffix={suffix} routes={routes} copyOverride={AI_COPY} cardWidth="max-w-[400px]"
       sideClass={margins ? 'lg:px-[122px]' : ''}
       panel={(dark) => <CarouselPanel dark={dark} warm={warm} widthClass={margins ? 'w-[47.5vw] shrink-0' : 'w-1/2'} />} />
   )

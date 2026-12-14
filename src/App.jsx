@@ -26,6 +26,8 @@ import { HomePage } from '@/pages/HomePage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { SessionPage } from '@/pages/SessionPage'
 
+const MAIN_ROUTES = { login: '/login', signup: '/signup' }
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -33,8 +35,12 @@ export default function App() {
         <TooltipProvider delayDuration={200}>
           <Routes>
             <Route element={<PublicOnlyRoute />}>
-              <Route path="/login" element={<AuthPage mode="login" />} />
-              <Route path="/signup" element={<AuthPage mode="signup" />} />
+              {/* Główne logowanie = ekran z Figmy (sekcja Mata, 150:37): karuzela z ciepłymi zdjęciami */}
+              <Route path="/login" element={<AuthCarouselPage mode="login" warm routes={MAIN_ROUTES} />} />
+              <Route path="/signup" element={<AuthCarouselPage mode="signup" warm routes={MAIN_ROUTES} />} />
+              {/* Stary różowy ekran logowania zostaje jako kopia */}
+              <Route path="/login-roz" element={<AuthPage mode="login" basePath="-roz" />} />
+              <Route path="/signup-roz" element={<AuthPage mode="signup" basePath="-roz" />} />
               {/* Kopia logowania z rozwijaną matą (wersja do porównania). */}
               <Route path="/login-mata" element={<AuthMatPage mode="login" />} />
               <Route path="/signup-mata" element={<AuthMatPage mode="signup" />} />

@@ -47,8 +47,10 @@ function initialTheme() {
  * ciemnym Gray 950), formularz po lewej, po prawej czarno-białe zdjęcie
  * z fakturą maty do jogi. mode: 'login' | 'signup'
  */
-export function AuthUntitledPage({ mode, suffix = '', panel, copyOverride, cardWidth = 'max-w-[360px]', bgClass = '', sideClass = '' }) {
+export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverride, cardWidth = 'max-w-[360px]', bgClass = '', sideClass = '' }) {
   const { signIn, signUp, signInWithGoogle } = useAuth()
+  // adresy logowania i rejestracji tej wersji (główna wersja: /login i /signup)
+  const paths = routes ?? { login: `/login-uui${suffix}`, signup: `/signup-uui${suffix}` }
   const [theme, setTheme] = useState(initialTheme)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -102,7 +104,7 @@ export function AuthUntitledPage({ mode, suffix = '', panel, copyOverride, cardW
     <div className={`uui ${dark ? 'dark' : ''} ${bgClass} ${sideClass} flex min-h-svh gap-6 bg-[var(--uui-bg)] p-4 text-[var(--uui-text-primary)] transition-colors duration-300 sm:p-6 lg:h-svh`}>
       <div className="flex flex-1 flex-col">
         <div className="flex items-center justify-between">
-          <Link to={`/login-uui${suffix}`} aria-label="Mata — strona główna"
+          <Link to={paths.login} aria-label="Mata — strona główna"
             className="rounded-[12px] outline-none focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
             <LogoMark />
           </Link>
@@ -178,7 +180,7 @@ export function AuthUntitledPage({ mode, suffix = '', panel, copyOverride, cardW
 
             <p className="text-center text-sm text-[var(--uui-text-tertiary)]">
               {copy.switchText}{' '}
-              <Link to={copy.switchTo + suffix} replace
+              <Link to={mode === 'login' ? paths.signup : paths.login} replace
                 className="rounded-sm font-semibold text-[var(--uui-text-secondary)] underline-offset-4 outline-none hover:underline focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
                 {copy.switchLink}
               </Link>
