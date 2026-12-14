@@ -34,7 +34,8 @@ export function AppHeader({ dark, onToggleTheme }) {
           <button type="button" onClick={onToggleTheme}
             aria-label={t(dark ? 'theme.light' : 'theme.dark')}
             className="uui-button uui-button-secondary uui-button-icon">
-            {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+            {/* ikona obecnego trybu: jasny = słońce, ciemny = księżyc */}
+            {dark ? <Moon aria-hidden /> : <Sun aria-hidden />}
           </button>
           <UserMenu dark={dark} />
         </div>
