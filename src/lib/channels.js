@@ -3,7 +3,6 @@
 export const DEFAULT_CHANNELS = [
   'https://www.youtube.com/@mayaradnaiyoga',
   'https://www.youtube.com/@BasiaTworekNinjaYogi',
-  'https://www.youtube.com/@bognayoga',
   'https://www.youtube.com/@adachruscielpilates',
   'https://www.youtube.com/@oksa.pilatess',
   'https://www.youtube.com/@OlaZelazo',

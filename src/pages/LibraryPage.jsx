@@ -54,7 +54,7 @@ function FilterSelect({ id, label, value, onChange, children }) {
 /** Filmy z kanałów, z których AI wybiera trening. Tu też pobiera się je z YouTube. */
 export function LibraryPage() {
   const [videos, setVideos] = useState(null)
-  const [progress, setProgress] = useState(null) // np. "@bognayoga (2/3)"
+  const [progress, setProgress] = useState(null) // np. "@oksa.pilatess (2/9)"
   const [extra, setExtra] = useState('')
   const [params] = useSearchParams()
   // /biblioteka?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
