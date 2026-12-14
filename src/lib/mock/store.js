@@ -79,6 +79,7 @@ export const SAMPLE_VIDEOS = [
   description,
   duration_sec: minutes * 60,
   intensity, // 1 bardzo łagodna … 4 intensywna (w Supabase ocenia AI przy pobieraniu)
+  category: 'joga', // joga / pilates / stretching (w Supabase ocenia AI)
   thumbnail_url: null,
   published_at: new Date(Date.now() - i * 86400000 * 7).toISOString(),
   synced_at: new Date().toISOString(),

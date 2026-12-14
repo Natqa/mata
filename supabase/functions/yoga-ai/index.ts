@@ -8,7 +8,8 @@
 //     Pobiera filmy z kanału przez YouTube Data API i zapisuje je w tabeli videos.
 //     Pomija Shorts i filmy krótsze niż 3 minuty. Potem AI (OpenAI) sprawdza tytuł,
 //     opis i długość i zostawia tylko filmy z ćwiczeniami (bez vlogów, rozmów, Q&A,
-//     zapowiedzi) i ocenia intensywność 1–4 (kolumna videos.intensity, migracja 004).
+//     zapowiedzi), ocenia intensywność 1–4 (videos.intensity, migracja 004)
+//     i rodzaj: joga / pilates / stretching (videos.category, migracja 005).
 //     Odrzucone filmy, które były już w bazie, usuwa.
 //     → { count, skipped, channelTitle }
 //
@@ -162,10 +163,10 @@ async function syncVideos(body: Record<string, unknown>) {
   // Tylko filmy z ćwiczeniami: AI ocenia każdy film po tytule, opisie i długości
   // i od razu nadaje intensywność 1–4 (filtr w Bibliotece).
   const only = String(body.only ?? '').trim().slice(0, 200)
-  const { rejected, intensity } = await classifyVideos(rows, only)
+  const { rejected, intensity, category } = await classifyVideos(rows, only)
   const kept = rows
     .filter((r) => !rejected.has(r.id))
-    .map((r) => ({ ...r, intensity: intensity.get(r.id) ?? null }))
+    .map((r) => ({ ...r, intensity: intensity.get(r.id) ?? null, category: category.get(r.id) ?? null }))
 
   const admin = adminClient()
   if (kept.length) {
@@ -214,6 +215,12 @@ Dla każdego filmu oceń też INTENSYWNOŚĆ FIZYCZNĄ (intensity, 1–4):
 3 – umiarkowana: vinyasa, pilates, flow z elementami siły, praktyka, przy której można się spocić,
 4 – intensywna: power joga, dynamiczny i siłowy flow, trening całego ciała, cardio, wymagające balanse.
 Oceniaj po tytule, opisie i długości; dla filmów workout: false wpisz 1.
+
+Dla każdego filmu wybierz też RODZAJ (category), jeden z trzech:
+- joga: joga każdego stylu (hatha, vinyasa, yin, flow, restoratywna, power joga),
+- pilates: pilates, mata pilates, trening wzmacniający core w stylu pilatesu, barre,
+- stretching: rozciąganie, mobilność, ćwiczenia rozluźniające bez praktyki jogi.
+Gdy film łączy style, wybierz ten, który dominuje w tytule i opisie. Dla filmów workout: false wpisz joga.
 Zwróć wynik dla każdego id z listy, bez pomijania.`
 
 const WORKOUT_FILTER_SCHEMA = {
@@ -226,8 +233,13 @@ const WORKOUT_FILTER_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'workout', 'intensity'],
-        properties: { id: { type: 'string' }, workout: { type: 'boolean' }, intensity: { type: 'integer', enum: [1, 2, 3, 4] } },
+        required: ['id', 'workout', 'intensity', 'category'],
+        properties: {
+          id: { type: 'string' },
+          workout: { type: 'boolean' },
+          intensity: { type: 'integer', enum: [1, 2, 3, 4] },
+          category: { type: 'string', enum: ['joga', 'pilates', 'stretching'] },
+        },
       },
     },
   },
@@ -237,11 +249,12 @@ const FILTER_BATCH = 50
 
 /**
  * Ocena AI: id filmów, które nie są treningami (film, którego AI nie oceniło, zostaje)
- * i intensywność 1–4 każdego filmu.
+ * oraz intensywność 1–4 i rodzaj (joga / pilates / stretching) każdego filmu.
  */
 async function classifyVideos(rows: { id: string; title: string; description: string; duration_sec: number }[], only = '') {
   const rejected = new Set<string>()
   const intensity = new Map<string, number>()
+  const category = new Map<string, string>()
   for (let i = 0; i < rows.length; i += FILTER_BATCH) {
     const batch = rows.slice(i, i + FILTER_BATCH)
     const list = batch
@@ -263,9 +276,10 @@ async function classifyVideos(rows: { id: string; title: string; description: st
       if (!ids.has(v.id)) continue
       if (v.workout === false) rejected.add(v.id)
       if (v.intensity >= 1 && v.intensity <= 4) intensity.set(v.id, v.intensity)
+      if (['joga', 'pilates', 'stretching'].includes(v.category)) category.set(v.id, v.category)
     }
   }
-  return { rejected, intensity }
+  return { rejected, intensity, category }
 }
 
 // =============================================================== recommend ==
@@ -273,7 +287,8 @@ async function classifyVideos(rows: { id: string; title: string; description: st
 const PROMPT_VIDEOS = 300
 
 const RECOMMEND_INSTRUCTIONS = `Jesteś ciepłą, rzeczową instruktorką jogi.
-Dostajesz opis samopoczucia osoby i listę filmów z kilku polskich kanałów YouTube z jogą.
+Dostajesz opis samopoczucia osoby i listę filmów z kilku polskich kanałów YouTube z jogą, pilatesem i stretchingiem.
+Jeśli osoba prosi o konkretny rodzaj (np. pilates), wybieraj filmy tego rodzaju.
 Wybierz JEDEN film, który najlepiej pasuje do jej nastroju, ciała i dostępnego czasu,
 oraz dokładnie DWA inne filmy jako alternatywy (różne od głównego).
 Jeśli to możliwe, weź alternatywy z innych kanałów niż główny film, żeby był wybór prowadzącej.
@@ -400,7 +415,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
 
   const { data: all, error } = await supabase
     .from('videos')
-    .select('id, title, description, duration_sec, channel_title, intensity')
+    .select('id, title, description, duration_sec, channel_title, intensity, category')
     .order('published_at', { ascending: false })
     .limit(MAX_VIDEOS * 5)
   if (error) throw new HttpError(500, error.message)
@@ -415,7 +430,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
     .map((v) => {
       const min = Math.round((v.duration_sec ?? 0) / 60)
       const desc = (v.description ?? '').replace(/\s+/g, ' ').slice(0, 160)
-      return `${v.id} | ${min} min | ${v.intensity ? `intensywność ${v.intensity}/4` : 'intensywność ?'} | ${v.channel_title} | ${v.title} | ${desc}`
+      return `${v.id} | ${min} min | ${v.category ?? '?'} | ${v.intensity ? `intensywność ${v.intensity}/4` : 'intensywność ?'} | ${v.channel_title} | ${v.title} | ${desc}`
     })
     .join('\n')
 
@@ -432,7 +447,7 @@ ${ratings || 'brak ocen'}
 Ulubione filmy tej osoby (lubi ten styl i prowadzące):
 ${favorites || 'brak ulubionych'}
 
-Filmy (id | długość | intensywność 1–4 | kanał | tytuł | opis):
+Filmy (id | długość | rodzaj | intensywność 1–4 | kanał | tytuł | opis):
 ${list}`
 
   const result = await openaiJson(input)

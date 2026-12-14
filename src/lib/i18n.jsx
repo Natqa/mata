@@ -156,6 +156,8 @@ const DICT = {
   'library.filters': ['Filtry', 'Filters'],
   'library.search': ['Szukaj filmu', 'Search videos'],
   'library.searchPlaceholder': ['Wyszukiwanie…', 'Search…'],
+  'library.category': ['Rodzaj', 'Type'],
+  'library.categories': [{ joga: 'Joga', pilates: 'Pilates', stretching: 'Stretching' }, { joga: 'Yoga', pilates: 'Pilates', stretching: 'Stretching' }],
   'library.trainer': ['Prowadząca', 'Instructor'],
   'library.duration': ['Czas trwania', 'Duration'],
   'library.duration.15': ['do 15 min', 'up to 15 min'],
