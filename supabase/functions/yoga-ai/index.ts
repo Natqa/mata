@@ -8,7 +8,8 @@
 //     Pobiera filmy z kanału przez YouTube Data API i zapisuje je w tabeli videos.
 //     Pomija Shorts i filmy krótsze niż 3 minuty. Potem AI (OpenAI) sprawdza tytuł,
 //     opis i długość i zostawia tylko filmy z ćwiczeniami (bez vlogów, rozmów, Q&A,
-//     zapowiedzi). Odrzucone filmy, które były już w bazie, usuwa.
+//     zapowiedzi) i ocenia intensywność 1–4 (kolumna videos.intensity, migracja 004).
+//     Odrzucone filmy, które były już w bazie, usuwa.
 //     → { count, skipped, channelTitle }
 //
 //   action: "recommend"     { mood, maxMinutes?, lang? }   lang: "pl" (domyślnie) | "en" — język uzasadnień
@@ -158,9 +159,12 @@ async function syncVideos(body: Record<string, unknown>) {
     }
   }
 
-  // Tylko filmy z ćwiczeniami: AI ocenia każdy film po tytule, opisie i długości.
-  const rejected = await nonWorkoutIds(rows)
-  const kept = rows.filter((r) => !rejected.has(r.id))
+  // Tylko filmy z ćwiczeniami: AI ocenia każdy film po tytule, opisie i długości
+  // i od razu nadaje intensywność 1–4 (filtr w Bibliotece).
+  const { rejected, intensity } = await classifyVideos(rows)
+  const kept = rows
+    .filter((r) => !rejected.has(r.id))
+    .map((r) => ({ ...r, intensity: intensity.get(r.id) ?? null }))
 
   const admin = adminClient()
   if (kept.length) {
@@ -202,6 +206,13 @@ NIE TRENING (workout: false):
 - medytacje i relaksacje bez ruchu, przepisy, recenzje sprzętu.
 
 Gdy nie masz pewności, a tytuł lub opis sugeruje wspólną praktykę, wybierz true.
+
+Dla każdego filmu oceń też INTENSYWNOŚĆ FIZYCZNĄ (intensity, 1–4):
+1 – bardzo łagodna: yin, joga restoratywna, relaks z ruchem, rozciąganie w leżeniu, praktyka przed snem,
+2 – łagodna: spokojna hatha, slow flow, mobilność, łagodne rozciąganie, ćwiczenia na kark, plecy przy biurku,
+3 – umiarkowana: vinyasa, pilates, flow z elementami siły, praktyka, przy której można się spocić,
+4 – intensywna: power joga, dynamiczny i siłowy flow, trening całego ciała, cardio, wymagające balanse.
+Oceniaj po tytule, opisie i długości; dla filmów workout: false wpisz 1.
 Zwróć wynik dla każdego id z listy, bez pomijania.`
 
 const WORKOUT_FILTER_SCHEMA = {
@@ -214,8 +225,8 @@ const WORKOUT_FILTER_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['id', 'workout'],
-        properties: { id: { type: 'string' }, workout: { type: 'boolean' } },
+        required: ['id', 'workout', 'intensity'],
+        properties: { id: { type: 'string' }, workout: { type: 'boolean' }, intensity: { type: 'integer', enum: [1, 2, 3, 4] } },
       },
     },
   },
@@ -223,9 +234,13 @@ const WORKOUT_FILTER_SCHEMA = {
 
 const FILTER_BATCH = 50
 
-/** Id filmów, które według AI nie są treningami. Film, którego AI nie oceniło, zostaje. */
-async function nonWorkoutIds(rows: { id: string; title: string; description: string; duration_sec: number }[]) {
+/**
+ * Ocena AI: id filmów, które nie są treningami (film, którego AI nie oceniło, zostaje)
+ * i intensywność 1–4 każdego filmu.
+ */
+async function classifyVideos(rows: { id: string; title: string; description: string; duration_sec: number }[]) {
   const rejected = new Set<string>()
+  const intensity = new Map<string, number>()
   for (let i = 0; i < rows.length; i += FILTER_BATCH) {
     const batch = rows.slice(i, i + FILTER_BATCH)
     const list = batch
@@ -241,9 +256,13 @@ async function nonWorkoutIds(rows: { id: string; title: string; description: str
       'workout_filter',
     )
     const ids = new Set(batch.map((v) => v.id))
-    for (const v of result.videos ?? []) if (ids.has(v.id) && v.workout === false) rejected.add(v.id)
+    for (const v of result.videos ?? []) {
+      if (!ids.has(v.id)) continue
+      if (v.workout === false) rejected.add(v.id)
+      if (v.intensity >= 1 && v.intensity <= 4) intensity.set(v.id, v.intensity)
+    }
   }
-  return rejected
+  return { rejected, intensity }
 }
 
 // =============================================================== recommend ==
@@ -378,7 +397,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
 
   const { data: all, error } = await supabase
     .from('videos')
-    .select('id, title, description, duration_sec, channel_title')
+    .select('id, title, description, duration_sec, channel_title, intensity')
     .order('published_at', { ascending: false })
     .limit(MAX_VIDEOS * 5)
   if (error) throw new HttpError(500, error.message)
@@ -393,7 +412,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
     .map((v) => {
       const min = Math.round((v.duration_sec ?? 0) / 60)
       const desc = (v.description ?? '').replace(/\s+/g, ' ').slice(0, 160)
-      return `${v.id} | ${min} min | ${v.channel_title} | ${v.title} | ${desc}`
+      return `${v.id} | ${min} min | ${v.intensity ? `intensywność ${v.intensity}/4` : 'intensywność ?'} | ${v.channel_title} | ${v.title} | ${desc}`
     })
     .join('\n')
 
@@ -410,7 +429,7 @@ ${ratings || 'brak ocen'}
 Ulubione filmy tej osoby (lubi ten styl i prowadzące):
 ${favorites || 'brak ulubionych'}
 
-Filmy (id | długość | kanał | tytuł | opis):
+Filmy (id | długość | intensywność 1–4 | kanał | tytuł | opis):
 ${list}`
 
   const result = await openaiJson(input)

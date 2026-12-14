@@ -1,4 +1,4 @@
-import { Heart, Loader2, Plus, RefreshCw } from 'lucide-react'
+import { ChevronDown, Heart, Loader2, Plus, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -22,6 +22,33 @@ function YoutubeIcon(props) {
   )
 }
 
+// Przedziały długości (jak w katalogu Wytchnienie Studio): [od, do) w minutach
+const DURATIONS = [
+  { key: '15', min: 0, max: 15 },
+  { key: '30', min: 15, max: 30 },
+  { key: '45', min: 30, max: 45 },
+  { key: 'long', min: 45, max: Infinity },
+]
+
+/** Bez wielkości liter i polskich znaków, żeby „skret” znalazło „Skręty”. */
+const fold = (text) => (text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
+
+/** Lista rozwijana w stylu Untitled UI (natywny select + chevron z Lucide). */
+function FilterSelect({ id, label, value, onChange, children }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="uui-label">{label}</label>
+      <div className="relative">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
+          className="uui-input cursor-pointer appearance-none pr-10">
+          {children}
+        </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-[var(--uui-placeholder)]" aria-hidden />
+      </div>
+    </div>
+  )
+}
+
 /** Filmy z kanałów, z których AI wybiera trening. Tu też pobiera się je z YouTube. */
 export function LibraryPage() {
   const [videos, setVideos] = useState(null)
@@ -32,6 +59,12 @@ export function LibraryPage() {
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
   const { t } = useT()
+  // filtry jak w katalogu Wytchnienie Studio: prowadząca, czas trwania, intensywność + wyszukiwanie
+  const [query, setQuery] = useState('')
+  const [trainer, setTrainer] = useState('all')
+  const [duration, setDuration] = useState('all')
+  const [intensity, setIntensity] = useState('all')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   // „Zobacz” w powiadomieniu, kliknięte już na tej stronie, też przełącza na Ulubione
   const lista = params.get('lista')
   useEffect(() => {
@@ -85,13 +118,23 @@ export function LibraryPage() {
   const favoriteCount = videos?.filter((v) => favorites.has(v.id)).length ?? 0
   // po usunięciu ostatniego ulubionego zakładka znika, więc wracamy do „Wszystkie”
   const filter = channelFilter === 'favorites' && !favoriteCount && favorites.ready && videos ? 'all' : channelFilter
-  const shown =
-    filter === 'all' ? videos
-      : filter === 'favorites' ? videos?.filter((v) => favorites.has(v.id))
-        : videos?.filter((v) => v.channel_title === filter)
-  // zakładki: Wszystkie, Ulubione (gdy są), potem kanały
-  const tabs = [['all', t('library.all'), videos?.length ?? 0], ...(favoriteCount ? [['favorites', t('library.favorites'), favoriteCount]] : []),
-    ...channelTitles.map(([title, count]) => [title, title, count])]
+  const inList = filter === 'favorites' ? videos?.filter((v) => favorites.has(v.id)) : videos
+  const range = DURATIONS.find((d) => d.key === duration)
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  const shown = inList?.filter((v) => {
+    if (trainer !== 'all' && v.channel_title !== trainer) return false
+    if (range) { const min = (v.duration_sec ?? 0) / 60; if (min < range.min || min >= range.max) return false }
+    if (intensity !== 'all' && String(v.intensity) !== intensity) return false
+    if (words.length) { const hay = fold(`${v.title} ${v.channel_title} ${v.description}`); if (!words.every((w) => hay.includes(w))) return false }
+    return true
+  })
+  const activeFilters = [trainer, duration, intensity].filter((f) => f !== 'all').length
+  const filtering = activeFilters > 0 || words.length > 0
+  function clearFilters() {
+    setQuery(''); setTrainer('all'); setDuration('all'); setIntensity('all')
+  }
+  // zakładki: Wszystkie i Ulubione (gdy są); prowadzące są w filtrach
+  const tabs = [['all', t('library.all'), videos?.length ?? 0], ...(favoriteCount ? [['favorites', t('library.favorites'), favoriteCount]] : [])]
   const busy = Boolean(progress)
 
   return (
@@ -137,7 +180,45 @@ export function LibraryPage() {
         </div>
       </section>
 
-      {(channelTitles.length > 1 || favoriteCount > 0) && (
+      {/* Filtry i wyszukiwanie (wzór: katalog Wytchnienie Studio) */}
+      {videos?.length > 0 && (
+        <section className="flex flex-col gap-4" aria-label={t('library.filters')}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} aria-controls="library-filters"
+              className="uui-button uui-button-secondary">
+              <SlidersHorizontal aria-hidden />
+              {t('library.filters')}
+              {activeFilters > 0 && <span className="uui-badge">{activeFilters}</span>}
+            </button>
+            <div className="relative w-full sm:w-[320px]">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-[var(--uui-placeholder)]" aria-hidden />
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                aria-label={t('library.search')} placeholder={t('library.searchPlaceholder')}
+                className="uui-input pl-[42px]" />
+            </div>
+          </div>
+          {filtersOpen && (
+            <div id="library-filters" className="grid gap-4 sm:grid-cols-3">
+              <FilterSelect id="f-trainer" label={t('library.trainer')} value={trainer} onChange={setTrainer}>
+                <option value="all">{t('library.any')}</option>
+                {channelTitles.map(([title]) => <option key={title} value={title}>{title}</option>)}
+              </FilterSelect>
+              <FilterSelect id="f-duration" label={t('library.duration')} value={duration} onChange={setDuration}>
+                <option value="all">{t('library.any')}</option>
+                {DURATIONS.map((d) => <option key={d.key} value={d.key}>{t(`library.duration.${d.key}`)}</option>)}
+              </FilterSelect>
+              <FilterSelect id="f-intensity" label={t('library.intensity')} value={intensity} onChange={setIntensity}>
+                <option value="all">{t('library.any')}</option>
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>{'★'.repeat(n) + '☆'.repeat(4 - n)} {t('library.intensityLabels')[n]}</option>
+                ))}
+              </FilterSelect>
+            </div>
+          )}
+        </section>
+      )}
+
+      {favoriteCount > 0 && (
         <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('library.filter')}>
           {tabs.map(([key, label, count]) => {
             const on = filter === key
@@ -160,6 +241,18 @@ export function LibraryPage() {
       ) : videos.length === 0 ? (
         <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.empty')}</p>
       ) : (
+        <>
+        {filtering && (
+          <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--uui-text-tertiary)]" role="status">
+            {t('library.found', { n: shown.length })}
+            <button type="button" onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-sm font-semibold text-[var(--uui-text-secondary)] outline-none hover:underline focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+              <X className="size-4" aria-hidden />
+              {t('library.clear')}
+            </button>
+          </div>
+        )}
+        {shown.length === 0 && <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.noMatch')}</p>}
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((v) => {
             const inner = (
@@ -167,7 +260,10 @@ export function LibraryPage() {
                 <VideoThumb video={v} />
                 <span className="flex flex-col gap-1 px-1">
                   <span className="line-clamp-2 text-base leading-6 font-semibold text-[var(--uui-text-primary)]">{v.title}</span>
-                  <span className="text-sm text-[var(--uui-text-tertiary)]">{v.channel_title}</span>
+                  <span className="text-sm text-[var(--uui-text-tertiary)]">
+                    {v.channel_title}
+                    {v.intensity ? <> · <span title={t('library.intensity')}>{t('library.intensityLabels')[v.intensity]}</span></> : null}
+                  </span>
                 </span>
               </>
             )
@@ -186,6 +282,7 @@ export function LibraryPage() {
             )
           })}
         </ul>
+        </>
       )}
     </PageShell>
   )

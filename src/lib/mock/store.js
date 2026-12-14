@@ -61,15 +61,15 @@ export function resetMockData() {
 
 // Przykładowa biblioteka do trybu mock (to nie są prawdziwe filmy).
 export const SAMPLE_VIDEOS = [
-  ['Joga na stres i napięcie — 20 min', 'Spokojna praktyka z długimi wydechami. Rozluźnia barki i kark, wycisza głowę.', 20],
-  ['Poranna joga na energię', 'Dynamiczne powitania słońca, które budzą całe ciało. Dobre na start dnia.', 15],
-  ['Joga na zdrowy kręgosłup', 'Mobilizacja kręgosłupa, skręty i łagodne wygięcia. Dla osób, które dużo siedzą.', 25],
-  ['Wieczorna joga przed snem', 'Bardzo łagodna praktyka na macie i w leżeniu. Pomaga zasnąć.', 12],
-  ['Joga na siłę i stabilność — 40 min flow', 'Wymagający flow z pozycjami stojącymi, deską i balansami.', 40],
-  ['Joga na biodra i dolne plecy', 'Otwieranie bioder, rozciąganie pośladków i lędźwi.', 30],
-  ['Joga na kark i ramiona przy biurku', 'Krótka sesja na rozluźnienie karku, ramion i nadgarstków.', 10],
-  ['Yin joga — głębokie rozluźnienie', 'Długie utrzymywanie pozycji, oddech i spokój. Regeneracja po trudnym dniu.', 45],
-].map(([title, description, minutes], i) => ({
+  ['Joga na stres i napięcie — 20 min', 'Spokojna praktyka z długimi wydechami. Rozluźnia barki i kark, wycisza głowę.', 20, 2],
+  ['Poranna joga na energię', 'Dynamiczne powitania słońca, które budzą całe ciało. Dobre na start dnia.', 15, 3],
+  ['Joga na zdrowy kręgosłup', 'Mobilizacja kręgosłupa, skręty i łagodne wygięcia. Dla osób, które dużo siedzą.', 25, 2],
+  ['Wieczorna joga przed snem', 'Bardzo łagodna praktyka na macie i w leżeniu. Pomaga zasnąć.', 12, 1],
+  ['Joga na siłę i stabilność — 40 min flow', 'Wymagający flow z pozycjami stojącymi, deską i balansami.', 40, 4],
+  ['Joga na biodra i dolne plecy', 'Otwieranie bioder, rozciąganie pośladków i lędźwi.', 30, 2],
+  ['Joga na kark i ramiona przy biurku', 'Krótka sesja na rozluźnienie karku, ramion i nadgarstków.', 10, 1],
+  ['Yin joga — głębokie rozluźnienie', 'Długie utrzymywanie pozycji, oddech i spokój. Regeneracja po trudnym dniu.', 45, 1],
+].map(([title, description, minutes, intensity], i) => ({
   id: `mock-${i + 1}`,
   // Rozdzielone po kolei między kanały z src/lib/channels.js (indeks 0, 1, 2).
   channel_index: i % 3,
@@ -78,6 +78,7 @@ export const SAMPLE_VIDEOS = [
   title,
   description,
   duration_sec: minutes * 60,
+  intensity, // 1 bardzo łagodna … 4 intensywna (w Supabase ocenia AI przy pobieraniu)
   thumbnail_url: null,
   published_at: new Date(Date.now() - i * 86400000 * 7).toISOString(),
   synced_at: new Date().toISOString(),
