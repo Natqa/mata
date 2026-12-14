@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/RouteGuards'
 import { MockModeBadge } from '@/components/MockModeBadge'
 import { AuthProvider } from '@/context/AuthContext'
+import { LanguageProvider } from '@/lib/i18n'
 import { AuthPage } from '@/pages/AuthPage'
 import { AuthMatPage } from '@/pages/AuthMatPage'
 import { AuthGlassPage } from '@/pages/AuthGlassPage'
@@ -30,6 +31,7 @@ const MAIN_ROUTES = { login: '/login', signup: '/signup' }
 
 export default function App() {
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <AuthProvider>
         <TooltipProvider delayDuration={200}>
@@ -80,5 +82,6 @@ export default function App() {
         </TooltipProvider>
       </AuthProvider>
     </BrowserRouter>
+    </LanguageProvider>
   )
 }

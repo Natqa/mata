@@ -1,5 +1,6 @@
 import { Clock, PlayCircle } from 'lucide-react'
 import { isMockVideo, minutes } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /** Miniatura filmu. W trybie mock (brak prawdziwych miniatur) szary kafel z ikoną. */
@@ -30,8 +31,8 @@ export function VideoPlayer({ video }) {
     return (
       <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-xl border border-[var(--uui-border-secondary)] bg-[var(--uui-thumb)] p-6 text-center text-[var(--uui-text-tertiary)]">
         <PlayCircle className="size-16 text-[var(--uui-icon)]" strokeWidth={1.5} aria-hidden />
-        <p className="text-sm font-medium">Film przykładowy (tryb mock)</p>
-        <p className="text-xs">Po podłączeniu Supabase tu będzie prawdziwy film z YouTube.</p>
+        <p className="text-sm font-medium">{tr('video.mockTitle')}</p>
+        <p className="text-xs">{tr('video.mockLead')}</p>
       </div>
     )
   }

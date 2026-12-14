@@ -3,6 +3,7 @@
 // żeby klucze YouTube i OpenAI nigdy nie trafiły do przeglądarki.
 
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from '@supabase/supabase-js'
+import { tr } from '@/lib/i18n'
 import { supabase } from '@/lib/supabase'
 
 const FUNCTION_NAME = 'yoga-ai'
@@ -22,12 +23,12 @@ async function invoke(action, params) {
     const status = error.context?.status
     const payload = await error.context?.json?.().catch(() => null)
     if (payload?.error) throw new Error(payload.error)
-    if (status === 404) throw new Error(`Funkcja "${FUNCTION_NAME}" nie jest jeszcze wdrożona.`)
-    if (status === 401) throw new Error('Sesja wygasła. Zaloguj się ponownie.')
-    throw new Error(`Błąd serwera (${status}). Spróbuj jeszcze raz.`)
+    if (status === 404) throw new Error(tr('err.notDeployed', { name: FUNCTION_NAME }))
+    if (status === 401) throw new Error(tr('err.expired'))
+    throw new Error(tr('err.server', { status }))
   }
   if (error instanceof FunctionsRelayError || error instanceof FunctionsFetchError) {
-    throw new Error(`Nie mogę połączyć się z Edge Function "${FUNCTION_NAME}". Sprawdź, czy jest wdrożona pod tą nazwą.`)
+    throw new Error(tr('err.connect', { name: FUNCTION_NAME }))
   }
   throw error
 }
@@ -59,7 +60,7 @@ export async function listSessions() {
 
 export async function getSession(id) {
   const row = check(await supabase.from('sessions').select(SESSION_SELECT).eq('id', id).maybeSingle())
-  if (!row) throw new Error('Nie znaleziono tej sesji.')
+  if (!row) throw new Error(tr('session.notFound'))
   const [withAlts] = await attachAlternatives([row])
   return withAlts
 }
@@ -85,8 +86,8 @@ export async function deleteSession(id) {
   check(await supabase.from('sessions').delete().eq('id', id))
 }
 
-export async function recommend({ mood, maxMinutes }) {
-  const { session } = await invoke('recommend', { mood, maxMinutes })
+export async function recommend({ mood, maxMinutes, lang }) {
+  const { session } = await invoke('recommend', { mood, maxMinutes, lang })
   return session
 }
 

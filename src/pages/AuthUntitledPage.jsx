@@ -8,29 +8,11 @@ import { SiteFooter } from '@/components/SiteFooter'
 import { useAuth } from '@/context/AuthContext'
 import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoUser } from '@/lib/mock/store'
 import { isMockMode } from '@/lib/supabase'
+import { LanguageToggle } from '@/components/LanguageToggle'
+import { useT } from '@/lib/i18n'
 
-const COPY = {
-  login: {
-    title: 'Zaloguj się na konto',
-    lead: 'Dobrze Cię widzieć! Wpisz swoje dane.',
-    submit: 'Zaloguj się',
-    busy: 'Logowanie…',
-    google: 'Zaloguj się przez Google',
-    switchText: 'Nie masz konta?',
-    switchLink: 'Zarejestruj się',
-    switchTo: '/signup-uui',
-  },
-  signup: {
-    title: 'Załóż konto',
-    lead: 'Rozwiń matę. Trening dobierzemy do nastroju.',
-    submit: 'Załóż konto',
-    busy: 'Zakładanie konta…',
-    google: 'Zarejestruj się przez Google',
-    switchText: 'Masz już konto?',
-    switchLink: 'Zaloguj się',
-    switchTo: '/login-uui',
-  },
-}
+// Teksty to klucze słownika (lib/i18n.jsx): auth.login.title, auth.signup.submit itd.
+const COPY_FIELDS = ['title', 'lead', 'submit', 'busy', 'google', 'switchText', 'switchLink']
 
 const THEME_KEY = 'mata-uui-theme'
 
@@ -58,7 +40,9 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
-  const copy = { ...COPY[mode], ...copyOverride?.[mode] }
+  const { t } = useT()
+  // copyOverride podaje klucze słownika (np. AI_COPY z karuzeli)
+  const copy = Object.fromEntries(COPY_FIELDS.map((f) => [f, t(copyOverride?.[mode]?.[f] ?? `auth.${mode}.${f}`)]))
   const dark = theme === 'dark'
 
   useEffect(() => {
@@ -74,7 +58,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     setBusy(false)
     if (authError) return setError(authError.message)
     if (mode === 'signup' && !data.session) {
-      setNotice('Sprawdź skrzynkę i potwierdź adres email. Potem się zaloguj.')
+      setNotice(t('auth.confirmEmail'))
     }
   }
 
@@ -86,7 +70,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     if (authError) {
       setBusy(false)
       setError(authError.message.includes('provider is not enabled')
-        ? 'Logowanie przez Google nie jest jeszcze włączone w Supabase.'
+        ? t('auth.googleOff')
         : authError.message)
     }
   }
@@ -104,15 +88,18 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     <div className={`uui ${dark ? 'dark' : ''} ${bgClass} ${sideClass} flex min-h-svh gap-6 bg-[var(--uui-bg)] p-4 text-[var(--uui-text-primary)] transition-colors duration-300 sm:p-6 lg:h-svh`}>
       <div className="flex flex-1 flex-col">
         <div className="flex items-center justify-between">
-          <Link to={paths.login} aria-label="Mata — strona główna"
+          <Link to={paths.login} aria-label={t('logo.home')}
             className="rounded-[12px] outline-none focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
             <LogoMark />
           </Link>
-          <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')}
-            aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'}
-            className="uui-btn uui-btn-secondary size-10 w-10 p-0">
-            {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
-          </button>
+          <div className="flex items-center gap-3">
+            <LanguageToggle className="uui-btn uui-btn-secondary size-10 w-10 p-0" />
+            <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')}
+              aria-label={t(dark ? 'theme.light' : 'theme.dark')}
+              className="uui-btn uui-btn-secondary size-10 w-10 p-0">
+              {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-12">
@@ -128,21 +115,21 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                 <GoogleIcon />
                 {copy.google}
               </button>
-              <div className="flex items-center gap-2" role="separator" aria-label="lub">
+              <div className="flex items-center gap-2" role="separator" aria-label={t('auth.or')}>
                 <span className="h-px flex-1 bg-[var(--uui-border-secondary)]" />
-                <span className="text-sm text-[var(--uui-text-tertiary)]" aria-hidden>lub</span>
+                <span className="text-sm text-[var(--uui-text-tertiary)]" aria-hidden>{t('auth.or')}</span>
                 <span className="h-px flex-1 bg-[var(--uui-border-secondary)]" />
               </div>
             </div>
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className="text-sm font-medium text-[var(--uui-text-secondary)]">Email</label>
-                  <input id="email" type="email" required autoComplete="email" placeholder="Wpisz swój email"
+                  <label htmlFor="email" className="text-sm font-medium text-[var(--uui-text-secondary)]">{t('auth.email')}</label>
+                  <input id="email" type="email" required autoComplete="email" placeholder={t('auth.emailPlaceholder')}
                     className="uui-input" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="password" className="text-sm font-medium text-[var(--uui-text-secondary)]">Hasło</label>
+                  <label htmlFor="password" className="text-sm font-medium text-[var(--uui-text-secondary)]">{t('auth.password')}</label>
                   <div className="relative">
                     <input id="password" type={showPassword ? 'text' : 'password'} required minLength={6}
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -150,12 +137,12 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                       className="uui-input pr-11" value={password} onChange={(e) => setPassword(e.target.value)} />
                     {/* podgląd hasła */}
                     <button type="button" onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Ukryj hasło' : 'Pokaż hasło'} aria-pressed={showPassword} aria-controls="password"
+                      aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')} aria-pressed={showPassword} aria-controls="password"
                       className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-md text-[var(--uui-text-tertiary)] outline-none hover:text-[var(--uui-text-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
                       {showPassword ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
                     </button>
                   </div>
-                  <p id="password-hint" className="text-sm text-[var(--uui-text-tertiary)]">Co najmniej 6 znaków.</p>
+                  <p id="password-hint" className="text-sm text-[var(--uui-text-tertiary)]">{t('auth.passwordHint')}</p>
                 </div>
               </div>
 
@@ -172,7 +159,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                 </button>
                 {isMockMode && (
                   <button type="button" disabled={busy} onClick={handleDemo} className="uui-btn uui-btn-secondary">
-                    Wejdź na konto demo
+                    {t('auth.demo')}
                   </button>
                 )}
               </div>
@@ -188,8 +175,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
 
             {isMockMode && (
               <p className="rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4 text-sm leading-5 text-[var(--uui-text-tertiary)]">
-                <span className="font-semibold text-[var(--uui-text-secondary)]">Tryb mock.</span> Supabase nie jest
-                podłączony, więc dane zostają w tej przeglądarce. Konto demo: {DEMO_EMAIL} / {DEMO_PASSWORD}.
+                <span className="font-semibold text-[var(--uui-text-secondary)]">{t('auth.mock')}</span> {t('auth.mockNote')} {DEMO_EMAIL} / {DEMO_PASSWORD}.
               </p>
             )}
           </div>

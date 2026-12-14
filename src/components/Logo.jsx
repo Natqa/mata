@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n'
 import { Link } from 'react-router-dom'
 import memoji from '@/assets/logo-memoji.png'
 
@@ -18,8 +19,9 @@ export function LogoMark({ size = 40 }) {
 }
 
 export function Logo({ to = '/' }) {
+  const { t } = useT()
   return (
-    <Link to={to} aria-label="Mata by Nati — strona główna" className="shrink-0 rounded-[12px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <Link to={to} aria-label={`Mata by Nati — ${t('logo.home').split('— ')[1]}`} className="shrink-0 rounded-[12px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <LogoMark />
     </Link>
   )

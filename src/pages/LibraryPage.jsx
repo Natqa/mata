@@ -10,6 +10,7 @@ import { listVideos, syncVideos } from '@/lib/api'
 import { DEFAULT_CHANNELS, channelLabel } from '@/lib/channels'
 import { useFavorites } from '@/lib/favorites'
 import { isMockVideo, youtubeUrl } from '@/lib/format'
+import { useT } from '@/lib/i18n'
 
 /** Ikona YouTube w stylu lucide (lucide nie ma już ikon marek). */
 function YoutubeIcon(props) {
@@ -30,6 +31,7 @@ export function LibraryPage() {
   // /biblioteka?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
+  const { t } = useT()
   // „Zobacz” w powiadomieniu, kliknięte już na tej stronie, też przełącza na Ulubione
   const lista = params.get('lista')
   useEffect(() => {
@@ -63,7 +65,7 @@ export function LibraryPage() {
     }
     setProgress(null)
     if (total || skipped) {
-      toast(`Pobrano ${total} filmów z ćwiczeniami.${skipped ? ` Pominięto ${skipped} bez ćwiczeń (vlogi, rozmowy, zapowiedzi).` : ''}`)
+      toast(t('library.synced', { n: total }) + (skipped ? t('library.skipped', { n: skipped }) : ''))
     }
     if (failed.length < channels.length) setVideos(await listVideos())
     return failed.length === 0
@@ -88,21 +90,21 @@ export function LibraryPage() {
       : filter === 'favorites' ? videos?.filter((v) => favorites.has(v.id))
         : videos?.filter((v) => v.channel_title === filter)
   // zakładki: Wszystkie, Ulubione (gdy są), potem kanały
-  const tabs = [['all', 'Wszystkie', videos?.length ?? 0], ...(favoriteCount ? [['favorites', 'Ulubione', favoriteCount]] : []),
+  const tabs = [['all', t('library.all'), videos?.length ?? 0], ...(favoriteCount ? [['favorites', t('library.favorites'), favoriteCount]] : []),
     ...channelTitles.map(([title, count]) => [title, title, count])]
   const busy = Boolean(progress)
 
   return (
     <PageShell>
-      <PageHeader title="Biblioteka">
-        {videos?.length ? `${videos.length} filmów z ${channelTitles.length} kanałów. ` : ''}
-        AI wybiera trening tylko z tych filmów.
+      <PageHeader title={t('nav.library')}>
+        {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length }) : ''}
+        {t('library.lead')}
       </PageHeader>
 
       <section className="uui-panel flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-col gap-1">
-          <h2 className="uui-heading text-lg leading-7">Kanały na YouTube</h2>
-          <p className="text-sm text-[var(--uui-text-tertiary)]">Filmy z tych kanałów trafiają do biblioteki.</p>
+          <h2 className="uui-heading text-lg leading-7">{t('library.channels')}</h2>
+          <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.channelsLead')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {DEFAULT_CHANNELS.map((c) => (
@@ -115,28 +117,28 @@ export function LibraryPage() {
         </div>
         <form onSubmit={handleExtra} className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <input
-            aria-label="Link do innego kanału YouTube"
+            aria-label={t('library.addLabel')}
             value={extra}
             onChange={(e) => setExtra(e.target.value)}
             required
-            placeholder="Dodaj inny kanał: https://www.youtube.com/@nazwa"
+            placeholder={t('library.addPlaceholder')}
             className="uui-input"
           />
           <button type="submit" disabled={busy} className="uui-button uui-button-secondary">
             <Plus aria-hidden />
-            Dodaj kanał
+            {t('library.add')}
           </button>
         </form>
         <div>
           <button type="button" disabled={busy} onClick={() => sync(DEFAULT_CHANNELS)} className="uui-button uui-button-primary">
             {busy ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
-            {busy ? `Pobieranie: ${progress}` : videos?.length ? 'Odśwież filmy ze wszystkich kanałów' : 'Pobierz filmy ze wszystkich kanałów'}
+            {busy ? t('library.fetching', { p: progress }) : videos?.length ? t('library.refresh') : t('library.fetch')}
           </button>
         </div>
       </section>
 
       {(channelTitles.length > 1 || favoriteCount > 0) && (
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filtr filmów">
+        <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('library.filter')}>
           {tabs.map(([key, label, count]) => {
             const on = filter === key
             return (
@@ -156,7 +158,7 @@ export function LibraryPage() {
           {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-video rounded-xl bg-[var(--uui-thumb)]" />)}
         </div>
       ) : videos.length === 0 ? (
-        <p className="text-sm text-[var(--uui-text-tertiary)]">Brak filmów. Kliknij „Pobierz filmy ze wszystkich kanałów”.</p>
+        <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.empty')}</p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((v) => {

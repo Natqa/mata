@@ -11,7 +11,7 @@
 //     zapowiedzi). Odrzucone filmy, które były już w bazie, usuwa.
 //     → { count, skipped, channelTitle }
 //
-//   action: "recommend"     { mood, maxMinutes? }
+//   action: "recommend"     { mood, maxMinutes?, lang? }   lang: "pl" (domyślnie) | "en" — język uzasadnień
 //     AI (OpenAI) czyta opis nastroju i listę filmów, wybiera najlepszy trening
 //     i dwa zapasowe. Wynik zapisuje się w tabeli sessions jako zalogowana osoba.
 //     → { session }
@@ -271,7 +271,8 @@ Oceny poprzednich treningów (jeśli są):
 - Jeśli ocena wpłynęła na wybór, wspomnij o tym krótko w uzasadnieniu.
 - Ulubione filmy mówią, co ta osoba lubi. Szukaj podobnych; sam ulubiony film poleć tylko, gdy wyraźnie pasuje do dzisiejszego nastroju.
 
-Uzasadnienia pisz po polsku, w drugiej osobie, 1–2 krótkie zdania, bez markdown.
+Uzasadnienia pisz w języku podanym w polu „Język uzasadnień” (domyślnie po polsku), w drugiej osobie, 1–2 krótkie zdania, bez markdown.
+Tytuły filmów zostawiaj w oryginale.
 Gdy możesz, unikaj form zależnych od płci.`
 
 const RECOMMEND_SCHEMA = {
@@ -373,6 +374,7 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
   const mood = String(body.mood ?? '').trim().slice(0, 1000)
   if (!mood) throw new HttpError(400, 'Napisz, jak się dziś czujesz.')
   const maxMinutes = Number(body.maxMinutes) > 0 ? Math.round(Number(body.maxMinutes)) : null
+  const lang = body.lang === 'en' ? 'en' : 'pl'
 
   const { data: all, error } = await supabase
     .from('videos')
@@ -398,7 +400,8 @@ async function recommend(body: Record<string, unknown>, supabase: SupabaseClient
   const ratings = await ratingHistory(supabase, all)
   const favorites = await favoriteList(supabase, all)
 
-  const input = `Samopoczucie: ${mood}
+  const input = `Język uzasadnień: ${lang === 'en' ? 'angielski (English)' : 'polski'}
+Samopoczucie: ${mood}
 Limit czasu: ${maxMinutes ? `${maxMinutes} min` : 'brak'}
 
 Oceny poprzednich treningów tej osoby (1–5):

@@ -13,6 +13,7 @@ import {
 import { useAuth } from '@/context/AuthContext'
 import { resetMockData } from '@/lib/mock/store'
 import { isMockMode } from '@/lib/supabase'
+import { useT } from '@/lib/i18n'
 import { avatarUrl, displayName } from '@/lib/uuiTheme'
 
 /** Okrągły awatar: zdjęcie z Google, a bez niego inicjał (Untitled UI: szare tło, szary inicjał). */
@@ -37,6 +38,7 @@ const ITEM = 'gap-2 rounded-md px-2.5 py-2 text-sm font-medium text-[var(--uui-t
 export function UserMenu({ dark }) {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
+  const { t } = useT()
   const name = displayName(user)
   const lastName = user?.user_metadata?.last_name?.trim()
 
@@ -56,7 +58,7 @@ export function UserMenu({ dark }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex max-w-[240px] items-center gap-3 rounded-lg p-0.5 pr-2 text-left outline-none hover:bg-[var(--uui-bg-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]"
-        aria-label={`Menu konta: ${name}`}>
+        aria-label={t('menu.account', { name })}>
         <UuiAvatar name={name} src={avatarUrl(user)} />
         <span className="hidden truncate text-sm font-semibold text-[var(--uui-text-secondary)] sm:inline">{name}</span>
       </DropdownMenuTrigger>
@@ -74,18 +76,18 @@ export function UserMenu({ dark }) {
         <DropdownMenuGroup>
           <DropdownMenuItem className={ITEM} onSelect={() => navigate('/profil')}>
             <UserRound />
-            Twój profil
+            {t('menu.profile')}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="my-1 bg-[var(--uui-border-secondary)]" />
         <DropdownMenuItem className={ITEM} onSelect={handleSignOut}>
           <LogOut />
-          Wyloguj się
+          {t('menu.signOut')}
         </DropdownMenuItem>
         {isMockMode && (
           <DropdownMenuItem className={`${ITEM} text-[var(--uui-error)] [&_svg]:text-[var(--uui-error)]`} onSelect={handleResetMock}>
             <RotateCcw />
-            Wyczyść dane mock
+            {t('menu.resetMock')}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

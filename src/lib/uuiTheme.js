@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { tr } from '@/lib/i18n'
 
 // Ten sam klucz co ekran logowania Untitled UI, więc tryb jasny/ciemny jest wspólny.
 export const UUI_THEME_KEY = 'mata-uui-theme'
@@ -25,7 +26,7 @@ export function displayName(user) {
   const meta = user?.user_metadata ?? {}
   // Własne imię z profilu, potem imię z konta Google, na końcu początek emaila.
   const google = (meta.full_name || meta.name || '').trim().split(/\s+/)[0]
-  return meta.first_name?.trim() || google || user?.email?.split('@')[0] || 'Konto'
+  return meta.first_name?.trim() || google || user?.email?.split('@')[0] || tr('common.account')
 }
 
 /** Zdjęcie z konta Google (Supabase zapisuje je w user_metadata). */

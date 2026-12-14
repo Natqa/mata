@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { listFavoriteIds, setFavorite } from '@/lib/api'
+import { tr } from '@/lib/i18n'
 
 /** Ulubione filmy zalogowanej osoby: zbiór id i przełącznik (zmiana od razu w UI, cofana przy błędzie). */
 export function useFavorites() {
@@ -41,13 +42,13 @@ export function useFavorites() {
       await setFavorite(videoId, on)
       // Jak „Zapisano w: …” na YouTube: po dodaniu link do listy, po usunięciu „Cofnij”.
       if (on) {
-        toast('Dodano do Ulubionych', { action: { label: 'Zobacz', onClick: () => navigate('/biblioteka?lista=ulubione') } })
+        toast(tr('fav.added'), { action: { label: tr('fav.see'), onClick: () => navigate('/biblioteka?lista=ulubione') } })
       } else {
-        toast('Usunięto z Ulubionych', { action: { label: 'Cofnij', onClick: () => toggleRef.current(videoId) } })
+        toast(tr('fav.removed'), { action: { label: tr('fav.undo'), onClick: () => toggleRef.current(videoId) } })
       }
     } catch (err) {
       apply(!on)
-      toast.error(err.message.includes('favorites') ? 'Ulubione nie są jeszcze włączone w Supabase (migracja 003).' : err.message)
+      toast.error(err.message.includes('favorites') ? tr('fav.missing') : err.message)
     }
   }, [navigate])
   const toggleRef = useRef(toggle)

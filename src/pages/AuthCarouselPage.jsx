@@ -7,6 +7,7 @@ import cieplyKociGrzbiet from '@/assets/login-uui-cieple-koci-grzbiet.jpg'
 import cieplyOtwieranieBioder from '@/assets/login-uui-cieple-otwieranie-bioder.jpg'
 import cieplyWygiecie from '@/assets/login-uui-cieple-wygiecie.jpg'
 import { AuthUntitledPage } from '@/pages/AuthUntitledPage'
+import { useT } from '@/lib/i18n'
 
 /**
  * Kopia logowania Untitled UI (Figma 132:37 / 132:94 / 132:151; slajd 1: Otwieranie bioder): zdjęcia w delikatnych
@@ -19,32 +20,27 @@ export const SLIDES = [
   {
     photo: otwieranieBioder,
     position: 'object-[50%_40%]',
-    prompt: 'Hej czat, jestem po 8 h pracy i bolą mnie plecy… Znajdź mi jakiś maksymalnie 15-minutowy trening na to.',
+    prompt: 'auth.slide1',
   },
   {
     photo: kociGrzbiet,
     position: 'object-[55%_40%]',
-    prompt: 'Mam mało energii i ciężką głowę. Coś łagodnego na rozbudzenie, do 20 minut?',
+    prompt: 'auth.slide2',
   },
   {
     photo: wygiecie,
     position: 'object-[40%_40%]',
-    prompt: 'Cały dzień siedziałam przy biurku. Chcę się porządnie rozciągnąć przed snem.',
+    prompt: 'auth.slide3',
   },
 ]
 
 // Wariant "ciepło" (Figma 150:37 / 150:95 / 150:152): te same kadry, naturalne zdjęcia lekko ocieplone.
 const WARM_PHOTOS = [cieplyOtwieranieBioder, cieplyKociGrzbiet, cieplyWygiecie]
 
+// klucze słownika (lib/i18n.jsx); AuthUntitledPage tłumaczy je w bieżącym języku
 export const AI_COPY = {
-  login: {
-    title: 'Sprawdzone przeze mnie.\nDopasowane do Ciebie.',
-    lead: 'Moje ulubione treningi jogi, pilatesu i stretchingu. Z pomocą AI wybierz ten, którego dziś potrzebujesz.',
-  },
-  signup: {
-    title: 'Sprawdzone przeze mnie.\nDopasowane do Ciebie.',
-    lead: 'Moje ulubione treningi jogi, pilatesu i stretchingu. Z pomocą AI wybierz ten, którego dziś potrzebujesz.',
-  },
+  login: { title: 'auth.title', lead: 'auth.lead' },
+  signup: { title: 'auth.title', lead: 'auth.lead' },
 }
 
 const INTERVAL = 7000
@@ -57,6 +53,7 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * rozmiar pod nową wiadomość, a tekst "wpisuje się" jak w czacie (z migającym kursorem).
  */
 function AiMessage({ text }) {
+  const { t } = useT()
   const sizer = useRef(null)
   const [box, setBox] = useState(null)
   const [typed, setTyped] = useState(0)
@@ -82,7 +79,7 @@ function AiMessage({ text }) {
   const done = typed >= text.length
   const label = (
     <p className="flex items-center gap-1.5 text-sm leading-5 font-medium whitespace-nowrap text-white/80">
-      <Sparkles className="size-[18px]" aria-hidden /> Napisz do AI, jak się czujesz
+      <Sparkles className="size-[18px]" aria-hidden /> {t('auth.aiLabel')}
     </p>
   )
   const frame = 'rounded-2xl border border-white/30 px-5 pt-3.5 pb-4'
@@ -92,10 +89,10 @@ function AiMessage({ text }) {
       {/* niewidoczna miarka: docelowy rozmiar ramki dla pełnej wiadomości */}
       <div ref={sizer} aria-hidden className={`invisible absolute bottom-5 left-5 w-max max-w-[calc(100%-152px)] ${frame}`}>
         {label}
-        <p className="mt-2 text-xl leading-[30px] font-medium">„{text}”</p>
+        <p className="mt-2 text-xl leading-[30px] font-medium">{t('q.open')}{text}{t('q.close')}</p>
       </div>
 
-      <p className="sr-only" aria-live="polite">Przykład wiadomości do AI: {text}</p>
+      <p className="sr-only" aria-live="polite">{t('auth.aiExample')} {text}</p>
 
       <div aria-hidden
         className={`ai-frame absolute bottom-5 left-5 overflow-hidden bg-[rgb(16_24_40/0.26)] text-white backdrop-blur-md ${frame}`}
@@ -103,7 +100,7 @@ function AiMessage({ text }) {
         <div style={box ? { width: box.w - 42 } : undefined}>
           {label}
           <p className="mt-2 text-xl leading-[30px] font-medium">
-            „{text.slice(0, typed)}{done && '”'}
+            {t('q.open')}{text.slice(0, typed)}{done && t('q.close')}
             {/* kursor nie zajmuje miejsca w linii, więc nie przesuwa ostatniego słowa do nowej linii */}
             <span className="relative inline-block w-0 align-baseline">
               <span className={`ai-caret absolute left-0.5 bottom-[-0.2em] ${done ? 'ai-caret-idle' : ''}`} />
@@ -118,6 +115,7 @@ function AiMessage({ text }) {
 function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const { t, lang } = useT()
 
   useEffect(() => {
     if (reducedMotion() || paused) return
@@ -126,7 +124,7 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
   }, [index, paused])
 
   return (
-    <section aria-roledescription="karuzela" aria-label="Przykłady treningów"
+    <section aria-roledescription={lang === 'pl' ? 'karuzela' : 'carousel'} aria-label={lang === 'pl' ? 'Przykłady treningów' : 'Workout examples'}
       className={`uui-carousel relative hidden ${widthClass} lg:block`}
       onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="absolute inset-0 overflow-hidden rounded-[24px] bg-[#d9d2cf]">
@@ -136,7 +134,7 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
         ))}
         {dark && <div aria-hidden className="absolute inset-0 bg-[rgb(12_17_29/0.12)]" />}
 
-        <AiMessage text={SLIDES[index].prompt} />
+        <AiMessage text={t(SLIDES[index].prompt)} />
 
         {/* Półka na kropki: wycięcie w prawym dolnym rogu w kolorze tła strony */}
         <div aria-hidden className="uui-tray absolute right-0 bottom-0 h-12 w-28 rounded-tl-[20px] bg-[var(--uui-bg)]" />
@@ -146,7 +144,7 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
 
       <div className="carousel-dots absolute right-0 bottom-0 flex h-12 w-28 items-center justify-center pt-2 pl-2">
         {SLIDES.map((_, i) => (
-          <button key={i} type="button" className="carousel-dot" aria-label={`Pokaż przykład ${i + 1} z ${SLIDES.length}`}
+          <button key={i} type="button" className="carousel-dot" aria-label={t('auth.slide', { n: i + 1, total: SLIDES.length })}
             aria-current={i === index} onClick={() => setIndex(i)} />
         ))}
       </div>

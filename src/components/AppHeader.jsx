@@ -2,33 +2,37 @@ import { Moon, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { SiteFooter } from '@/components/SiteFooter'
+import { LanguageToggle } from '@/components/LanguageToggle'
 import { UserMenu } from '@/components/UserMenu'
+import { useT } from '@/lib/i18n'
 import { useUuiTheme } from '@/lib/uuiTheme'
 
 const LINKS = [
-  { to: '/', label: 'Dobierz', end: true },
-  { to: '/historia', label: 'Historia' },
-  { to: '/biblioteka', label: 'Biblioteka' },
+  { to: '/', label: 'nav.home', end: true },
+  { to: '/historia', label: 'nav.history' },
+  { to: '/biblioteka', label: 'nav.library' },
 ]
 
 /** Nagłówek w stylu Untitled UI (jak ekran logowania): logo, nawigacja, tryb jasny/ciemny, konto. */
 export function AppHeader({ dark, onToggleTheme }) {
+  const { t } = useT()
   return (
     <header className="border-b border-[var(--uui-border-secondary)] bg-[var(--uui-bg)]">
       <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-        <nav className="flex items-center gap-4 sm:gap-6" aria-label="Główna">
+        <nav className="flex items-center gap-4 sm:gap-6" aria-label={t('nav.main')}>
           <Logo />
           <div className="flex items-center gap-1">
             {LINKS.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item px-2.5 text-sm sm:px-3 sm:text-base">
-                {l.label}
+                {t(l.label)}
               </NavLink>
             ))}
           </div>
         </nav>
         <div className="flex items-center gap-3">
+          <LanguageToggle className="uui-button uui-button-secondary uui-button-icon" />
           <button type="button" onClick={onToggleTheme}
-            aria-label={dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny'}
+            aria-label={t(dark ? 'theme.light' : 'theme.dark')}
             className="uui-button uui-button-secondary uui-button-icon">
             {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
           </button>

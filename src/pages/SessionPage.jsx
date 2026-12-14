@@ -10,6 +10,7 @@ import { VideoPlayer, VideoThumb } from '@/components/Video'
 import { getSession, setSessionDone } from '@/lib/api'
 import { useFavorites } from '@/lib/favorites'
 import { dateLabel, isMockVideo, minutes, youtubeUrl } from '@/lib/format'
+import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 /** Wynik doboru: główny film, uzasadnienie AI i dwie alternatywy do przełączenia. */
@@ -19,6 +20,7 @@ export function SessionPage() {
   const [error, setError] = useState(null)
   const [activeId, setActiveId] = useState(null)
   const favorites = useFavorites()
+  const { t } = useT()
 
   useEffect(() => {
     getSession(id)
@@ -51,7 +53,7 @@ export function SessionPage() {
     try {
       await setSessionDone(session.id, next)
       setSession((s) => ({ ...s, done_at: next ? new Date().toISOString() : null }))
-      toast(next ? 'Brawo! Trening zapisany jako zrobiony.' : 'Odznaczono.')
+      toast(next ? t('session.doneToast') : t('session.undoneToast'))
     } catch (err) {
       toast.error(err.message)
     }
@@ -60,7 +62,7 @@ export function SessionPage() {
   if (!active) {
     return (
       <PageShell>
-        <p className="text-sm text-[var(--uui-text-tertiary)]">Film z tej sesji nie jest już w bibliotece.</p>
+        <p className="text-sm text-[var(--uui-text-tertiary)]">{t('session.gone')}</p>
       </PageShell>
     )
   }
@@ -79,18 +81,18 @@ export function SessionPage() {
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={toggleDone} className={`uui-button ${done ? 'uui-button-secondary' : 'uui-button-primary'}`}>
               <Check aria-hidden />
-              {done ? 'Zrobione' : 'Oznacz jako zrobione'}
+              {done ? t('session.done') : t('session.markDone')}
             </button>
             <FavoriteButton variant="button" on={favorites.has(active.video.id)} onToggle={() => favorites.toggle(active.video.id)} />
             {!isMockVideo(active.video.id) && (
               <a href={youtubeUrl(active.video.id)} target="_blank" rel="noreferrer" className="uui-button uui-button-secondary">
                 <ExternalLink aria-hidden />
-                Otwórz na YouTube
+                {t('session.youtube')}
               </a>
             )}
             <Link to="/" className="uui-button uui-button-secondary">
               <RotateCcw aria-hidden />
-              Dobierz jeszcze raz
+              {t('session.again')}
             </Link>
           </div>
           <RatingCard
@@ -103,24 +105,24 @@ export function SessionPage() {
 
         <aside className="uui-panel flex flex-col gap-5 self-start p-5">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">Twój nastrój</span>
-            <p className="text-base font-medium text-[var(--uui-text-primary)]">„{session.mood}”</p>
+            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">{t('session.mood')}</span>
+            <p className="text-base font-medium text-[var(--uui-text-primary)]">{t('q.open')}{session.mood}{t('q.close')}</p>
             <p className="text-sm text-[var(--uui-text-tertiary)]">
               {dateLabel(session.created_at)}
-              {session.max_minutes ? ` · do ${session.max_minutes} min` : ''}
+              {session.max_minutes ? ` · ${t('home.upTo', { n: session.max_minutes })}` : ''}
             </p>
           </div>
 
           <div className="flex flex-col gap-2 rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4">
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--uui-text-secondary)]">
               <Sparkles className="size-4 text-[var(--uui-text-tertiary)]" aria-hidden />
-              {active.main ? 'Dlaczego ten film' : 'Alternatywa'}
+              {active.main ? t('session.why') : t('session.alternative')}
             </span>
             <p className="text-sm leading-5 text-[var(--uui-text-tertiary)]">{active.reason}</p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">Propozycje</span>
+            <span className="text-sm font-semibold text-[var(--uui-text-secondary)]">{t('session.options')}</span>
             {options.map((o) => {
               const on = o.video.id === active.video.id
               return (
@@ -137,7 +139,7 @@ export function SessionPage() {
                   <VideoThumb video={o.video} className="rounded-md" />
                   <span className="flex min-w-0 flex-col items-start gap-1">
                     <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)]">{o.video.title}</span>
-                    {o.main ? <span className="uui-badge">Wybór AI</span> : <span className="text-sm text-[var(--uui-text-tertiary)]">Alternatywa</span>}
+                    {o.main ? <span className="uui-badge">{t('session.aiPick')}</span> : <span className="text-sm text-[var(--uui-text-tertiary)]">{t('session.alternative')}</span>}
                   </span>
                 </button>
               )
