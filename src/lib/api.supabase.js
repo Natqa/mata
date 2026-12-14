@@ -49,8 +49,8 @@ export async function listVideos() {
   return check(await supabase.from('videos').select('*').order('published_at', { ascending: false }))
 }
 
-export function syncVideos(channel) {
-  return invoke('sync-videos', { channel })
+export function syncVideos(channel, only) {
+  return invoke('sync-videos', { channel, ...(only ? { only } : {}) })
 }
 
 export async function listSessions() {

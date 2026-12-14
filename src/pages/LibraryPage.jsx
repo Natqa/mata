@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { VideoThumb } from '@/components/Video'
 import { listVideos, syncVideos } from '@/lib/api'
-import { DEFAULT_CHANNELS, channelLabel } from '@/lib/channels'
+import { DEFAULT_CHANNELS, channelLabel, channelOnly } from '@/lib/channels'
 import { useFavorites } from '@/lib/favorites'
 import { isMockVideo, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -88,7 +88,7 @@ export function LibraryPage() {
     for (const [i, channel] of channels.entries()) {
       setProgress(`${channelLabel(channel)} (${i + 1}/${channels.length})`)
       try {
-        const { count, skipped: notWorkouts = 0 } = await syncVideos(channel)
+        const { count, skipped: notWorkouts = 0 } = await syncVideos(channel, channelOnly(channel))
         total += count
         skipped += notWorkouts
       } catch (err) {

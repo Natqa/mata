@@ -3,7 +3,7 @@
 //
 // Request: POST { action, ...params }   (tylko dla zalogowanych)
 //
-//   action: "sync-videos"   { channel }
+//   action: "sync-videos"   { channel, only? }   only: np. "pilates, joga, stretching" — z kanału tylko te rodzaje treningów
 //     channel: link do kanału (https://www.youtube.com/@nazwa), "@nazwa" albo id "UC…".
 //     Pobiera filmy z kanału przez YouTube Data API i zapisuje je w tabeli videos.
 //     Pomija Shorts i filmy krótsze niż 3 minuty. Potem AI (OpenAI) sprawdza tytuł,
@@ -161,7 +161,8 @@ async function syncVideos(body: Record<string, unknown>) {
 
   // Tylko filmy z ćwiczeniami: AI ocenia każdy film po tytule, opisie i długości
   // i od razu nadaje intensywność 1–4 (filtr w Bibliotece).
-  const { rejected, intensity } = await classifyVideos(rows)
+  const only = String(body.only ?? '').trim().slice(0, 200)
+  const { rejected, intensity } = await classifyVideos(rows, only)
   const kept = rows
     .filter((r) => !rejected.has(r.id))
     .map((r) => ({ ...r, intensity: intensity.get(r.id) ?? null }))
@@ -238,7 +239,7 @@ const FILTER_BATCH = 50
  * Ocena AI: id filmów, które nie są treningami (film, którego AI nie oceniło, zostaje)
  * i intensywność 1–4 każdego filmu.
  */
-async function classifyVideos(rows: { id: string; title: string; description: string; duration_sec: number }[]) {
+async function classifyVideos(rows: { id: string; title: string; description: string; duration_sec: number }[], only = '') {
   const rejected = new Set<string>()
   const intensity = new Map<string, number>()
   for (let i = 0; i < rows.length; i += FILTER_BATCH) {
@@ -250,7 +251,9 @@ async function classifyVideos(rows: { id: string; title: string; description: st
       })
       .join('\n')
     const result = await openaiJson(
-      `Filmy (id | długość | tytuł | opis):\n${list}`,
+      (only
+        ? `Z tego kanału zostaw TYLKO treningi typu: ${only}. Inne treningi (np. cardio, HIIT, trening siłowy, taniec, ćwiczenia z ciężarkami) oznacz workout: false.\n\n`
+        : '') + `Filmy (id | długość | tytuł | opis):\n${list}`,
       WORKOUT_FILTER_INSTRUCTIONS,
       WORKOUT_FILTER_SCHEMA,
       'workout_filter',
