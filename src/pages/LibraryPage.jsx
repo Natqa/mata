@@ -250,7 +250,7 @@ export function LibraryPage() {
       )}
 
       {!videos ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-video rounded-xl bg-[var(--uui-thumb)]" />)}
         </div>
       ) : videos.length === 0 ? (
@@ -268,7 +268,7 @@ export function LibraryPage() {
           </div>
         )}
         {shown.length === 0 && <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.noMatch')}</p>}
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((v) => {
             const inner = (
               <>
