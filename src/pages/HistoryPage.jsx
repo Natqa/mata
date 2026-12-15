@@ -43,11 +43,14 @@ export function HistoryPage() {
     <PageShell>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_466px]">
       <div className="flex min-w-0 flex-col gap-8">
+      {/* Tytuł „Historia” przyklejony pod nawigacją (73 px); lista przewija się pod nim, więc ma tło */}
+      <div className="sticky top-[73px] z-30 -mt-6 -mb-6 bg-[var(--uui-bg)] pt-6 pb-6">
       <PageHeader title={t('nav.history')}>
         {sessions?.length
           ? t('history.stats', { n: sessions.length, done: doneCount }) + (average ? t('history.average', { avg: average }) : '')
           : t('history.lead')}
       </PageHeader>
+      </div>
 
       {!sessions ? (
         <div className="grid gap-3">
@@ -90,9 +93,9 @@ export function HistoryPage() {
       )}
       </div>
       {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania.
-          Przyklejone (sticky): lista historii się przewija, a zdjęcie zostaje 32 px pod przyklejoną nawigacją (73 px). */}
+          Przyklejone (sticky): lista historii się przewija, a zdjęcie zostaje na wysokości tytułu, pod przyklejoną nawigacją (73 px). */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] max-h-[calc(100svh-137px)] w-full rounded-3xl object-cover lg:sticky lg:top-[105px] lg:block" />
+        className="hidden aspect-[466/748] max-h-[calc(100svh-121px)] w-full rounded-3xl object-cover lg:sticky lg:top-[97px] lg:block" />
       </div>
     </PageShell>
   )
