@@ -1,15 +1,15 @@
 import { useT } from '@/lib/i18n'
 import { useUuiTheme } from '@/lib/uuiTheme'
 
-/** Piłka do pilatesu narysowana kreską jak ikony Lucide (stroke 2, zaokrąglone końce). */
-export function PilatesBall({ className = 'size-14' }) {
+/** Piłka do pilatesu narysowana kreską jak ikony Lucide (zaokrąglone końce), z łukami jak piłka gimnastyczna. */
+export function PilatesBall({ className = 'size-16' }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
       <circle cx="12" cy="12" r="10" fill="var(--uui-bg-secondary)" />
-      <path d="M2.6 9.6c5.6 3.2 13.2 3.2 18.8 0" />
-      <path d="M2.6 14.4c5.6 3.2 13.2 3.2 18.8 0" opacity="0.45" />
-      <path d="M12 2c-3.4 3.6-3.4 16.4 0 20" />
-      <path d="M6.6 5.6a7.5 7.5 0 0 1 2.6-1.8" opacity="0.6" />
+      <path d="M3.4 7.2c3.2 2.4 6.2 3.6 8.6 3.6s5.4-1.2 8.6-3.6" opacity="0.5" />
+      <path d="M2 12c3.6 2.6 6.8 3.8 10 3.8s6.4-1.2 10-3.8" />
+      <path d="M4.2 17.4c2.6 1.4 5.2 2.1 7.8 2.1s5.2-.7 7.8-2.1" opacity="0.5" />
+      <path d="M7 5.2a7.6 7.6 0 0 1 3-1.3" opacity="0.6" />
     </svg>
   )
 }
