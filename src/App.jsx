@@ -26,6 +26,7 @@ import { HistoryPage } from '@/pages/HistoryPage'
 import { HomePage } from '@/pages/HomePage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { SessionPage } from '@/pages/SessionPage'
+import { MemojiSpinnerDemo } from '@/components/MemojiSpinner'
 
 const MAIN_ROUTES = { login: '/login', signup: '/signup' }
 
@@ -38,6 +39,7 @@ export default function App() {
           <Routes>
             <Route element={<PublicOnlyRoute />}>
               {/* Główne logowanie = ekran z Figmy (sekcja Mata, 150:37): karuzela z ciepłymi zdjęciami */}
+              <Route path="/proba-ladowania" element={<MemojiSpinnerDemo />} />
               <Route path="/login" element={<AuthCarouselPage mode="login" warm routes={MAIN_ROUTES} />} />
               <Route path="/signup" element={<AuthCarouselPage mode="signup" warm routes={MAIN_ROUTES} />} />
               {/* Stary różowy ekran logowania zostaje jako kopia */}
