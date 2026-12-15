@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { MemojiSpinner } from '@/components/MemojiSpinner'
 import { useT } from '@/lib/i18n'
 import { useUuiTheme } from '@/lib/uuiTheme'
 
@@ -42,28 +43,26 @@ export function PilatesBall({ className = 'size-20' }) {
 }
 
 /**
- * Nakładka na cały ekran z toczącą się piłką i podpisem (np. „Logowanie…”, „AI dobiera trening…”).
+ * Nakładka na cały ekran z kręcącym się Memoji (logo → mina „:O”) i podpisem (np. „Logowanie…”, „AI dobiera trening…”).
  * Wstawiana wewnątrz elementu z klasą .uui, więc bierze jego kolory (jasny/ciemny tryb).
  */
 export function BallOverlay({ label }) {
   return (
     <div role="status" aria-live="polite"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-2 bg-[color-mix(in_srgb,var(--uui-bg)_90%,transparent)] backdrop-blur-sm">
-      <PilatesBall />
-      <div className="mata-ball-shadow" aria-hidden />
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[color-mix(in_srgb,var(--uui-bg)_90%,transparent)] backdrop-blur-sm">
+      <MemojiSpinner />
       <p className="mt-4 text-base font-semibold text-[var(--uui-text-secondary)]">{label}</p>
     </div>
   )
 }
 
-/** Ekran ładowania: tocząca się piłka do pilatesu z miękkim cieniem na podłodze. */
+/** Ekran ładowania: Memoji z logo wjeżdża, robi minę „:O” i kręci się. Piłka (PilatesBall) zostaje na zapas. */
 export function FullPageSpinner() {
   const [dark] = useUuiTheme()
   const { t } = useT()
   return (
     <div className={`uui ${dark ? 'dark' : ''} flex min-h-svh flex-col items-center justify-center gap-2 bg-[var(--uui-bg)] text-[var(--uui-text-primary)]`} role="status">
-      <PilatesBall />
-      <div className="mata-ball-shadow" aria-hidden />
+      <MemojiSpinner />
       <span className="sr-only">{t('common.loading')}</span>
     </div>
   )
