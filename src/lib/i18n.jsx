@@ -121,7 +121,7 @@ const DICT = {
   'home.time': ['Ile masz czasu?', 'How much time do you have?'],
   'home.upTo': ['do {n} min', 'up to {n} min'],
   'home.noLimit': ['bez limitu', 'no limit'],
-  'home.submit': ['Dobierz trening', 'Find a workout'],
+  'home.submit': ['Wybierz trening', 'Pick a workout'],
   'home.busy': ['AI dobiera trening…', 'AI is picking a workout…'],
 
   // Sesja
