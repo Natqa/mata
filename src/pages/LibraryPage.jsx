@@ -81,17 +81,20 @@ export function LibraryPage() {
   const inList = filter === 'favorites' ? videos?.filter((v) => favorites.has(v.id)) : videos
   const range = DURATIONS.find((d) => d.key === duration)
   const words = fold(query).split(/\s+/).filter(Boolean)
-  const shown = inList?.filter((v) => {
-    if (category !== 'all' && v.category !== category) return false
-    if (trainer !== 'all' && v.channel_title !== trainer) return false
-    if (range) { const min = (v.duration_sec ?? 0) / 60; if (min < range.min || min >= range.max) return false }
-    if (intensity !== 'all' && String(v.intensity) !== intensity) return false
+  // Jeden test dla wszystkich filtrów. `skip` pomija jeden filtr, żeby policzyć opcje tej listy
+  // przy pozostałych wyborach (np. po wybraniu Pilatesu lista prowadzących pokazuje tylko te od pilatesu).
+  function matches(v, skip) {
+    if (skip !== 'category' && category !== 'all' && v.category !== category) return false
+    if (skip !== 'trainer' && trainer !== 'all' && v.channel_title !== trainer) return false
+    if (skip !== 'duration' && range) { const min = (v.duration_sec ?? 0) / 60; if (min < range.min || min >= range.max) return false }
+    if (skip !== 'intensity' && intensity !== 'all' && String(v.intensity) !== intensity) return false
     if (words.length) { const hay = fold(`${v.title} ${v.channel_title} ${v.description}`); if (!words.every((w) => hay.includes(w))) return false }
     return true
-  })
-  // liczba filmów przy każdej opcji (z listy Wszystkie/Ulubione); puste opcje są wyszarzone
-  const countBy = (fn) => (inList ?? []).filter(fn).length
-  const durationCount = (d) => countBy((v) => { const m = (v.duration_sec ?? 0) / 60; return m >= d.min && m < d.max })
+  }
+  const shown = inList?.filter((v) => matches(v))
+  // liczba filmów przy każdej opcji, przy pozostałych wybranych filtrach; opcje bez filmów znikają
+  const countBy = (skip, fn) => (inList ?? []).filter((v) => matches(v, skip) && fn(v)).length
+  const durationCount = (d) => countBy('duration', (v) => { const m = (v.duration_sec ?? 0) / 60; return m >= d.min && m < d.max })
   const activeFilters = [category, trainer, duration, intensity].filter((f) => f !== 'all').length
   const filtering = activeFilters > 0 || words.length > 0
   function clearFilters() {
@@ -113,29 +116,33 @@ export function LibraryPage() {
           <FilterSelect id="f-category" label={t('library.category')} value={category} onChange={setCategory}>
             <option value="all">{t('library.any')}</option>
             {CATEGORIES.map((c) => {
-              const n = countBy((v) => v.category === c)
-              return <option key={c} value={c} disabled={!n}>{t('library.categories')[c]} ({n})</option>
+              const n = countBy('category', (v) => v.category === c)
+              if (!n && category !== c) return null
+              return <option key={c} value={c}>{t('library.categories')[c]} ({n})</option>
             })}
           </FilterSelect>
           <FilterSelect id="f-trainer" label={t('library.trainer')} value={trainer} onChange={setTrainer}>
             <option value="all">{t('library.any')}</option>
             {channelTitles.map(([title]) => {
-              const n = countBy((v) => v.channel_title === title)
-              return <option key={title} value={title} disabled={!n}>{title} ({n})</option>
+              const n = countBy('trainer', (v) => v.channel_title === title)
+              if (!n && trainer !== title) return null
+              return <option key={title} value={title}>{title} ({n})</option>
             })}
           </FilterSelect>
           <FilterSelect id="f-duration" label={t('library.duration')} value={duration} onChange={setDuration}>
             <option value="all">{t('library.any')}</option>
             {DURATIONS.map((d) => {
               const n = durationCount(d)
-              return <option key={d.key} value={d.key} disabled={!n}>{t(`library.duration.${d.key}`)} ({n})</option>
+              if (!n && duration !== d.key) return null
+              return <option key={d.key} value={d.key}>{t(`library.duration.${d.key}`)} ({n})</option>
             })}
           </FilterSelect>
           <FilterSelect id="f-intensity" label={t('library.intensity')} value={intensity} onChange={setIntensity}>
             <option value="all">{t('library.any')}</option>
             {[1, 2, 3, 4].map((n) => {
-              const count = countBy((v) => v.intensity === n)
-              return <option key={n} value={n} disabled={!count}>{'★'.repeat(n) + '☆'.repeat(4 - n)} {t('library.intensityLabels')[n]} ({count})</option>
+              const count = countBy('intensity', (v) => v.intensity === n)
+              if (!count && intensity !== String(n)) return null
+              return <option key={n} value={n}>{'★'.repeat(n) + '☆'.repeat(4 - n)} {t('library.intensityLabels')[n]} ({count})</option>
             })}
           </FilterSelect>
           <div className="relative sm:col-span-2 lg:col-span-1">
