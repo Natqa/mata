@@ -1,12 +1,14 @@
-import { Check, Trash2 } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageHeader, PageShell } from '@/components/AppHeader'
 import { Skeleton } from '@/components/ui/skeleton'
+import { FavoriteButton } from '@/components/FavoriteButton'
 import { StarRating } from '@/components/StarRating'
 import { VideoThumb } from '@/components/Video'
-import { deleteSession, listSessions } from '@/lib/api'
+import { listSessions } from '@/lib/api'
+import { useFavorites } from '@/lib/favorites'
 import { dateLabel } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { glue } from '@/lib/typography'
@@ -15,6 +17,7 @@ import photo from '@/assets/historia-cieple.jpg'
 export function HistoryPage() {
   const [sessions, setSessions] = useState(null)
   const { t, lang } = useT()
+  const favorites = useFavorites()
 
   useEffect(() => {
     listSessions()
@@ -24,16 +27,6 @@ export function HistoryPage() {
         setSessions([])
       })
   }, [])
-
-  async function handleDelete(id) {
-    try {
-      await deleteSession(id)
-      setSessions((list) => list.filter((s) => s.id !== id))
-      toast(t('history.deleted'))
-    } catch (err) {
-      toast.error(err.message)
-    }
-  }
 
   const doneCount = sessions?.filter((s) => s.done_at).length ?? 0
   const ratings = sessions?.filter((s) => s.rating).map((s) => s.rating) ?? []
@@ -65,7 +58,14 @@ export function HistoryPage() {
         <ul className="uui-panel divide-y divide-[var(--uui-border-secondary)] overflow-hidden">
           {sessions.map((s) => (
             <li key={s.id} className="group relative grid grid-cols-[120px_1fr] items-center gap-4 p-3 transition-colors hover:bg-[var(--uui-bg-secondary)] sm:grid-cols-[176px_1fr_auto] sm:p-4 sm:pr-6">
-              <VideoThumb video={s.video} />
+              {/* miniatura z sercem „zapisane” jak w Katalogu (widać, gdy zapisane albo po najechaniu) */}
+              <div className="relative z-10">
+                <VideoThumb video={s.video} />
+                {s.video && (
+                  <FavoriteButton on={favorites.has(s.video.id)} onToggle={() => favorites.toggle(s.video.id)}
+                    className="uui-favorite-reveal absolute top-2 right-2" />
+                )}
+              </div>
               <Link to={`/s/${s.id}`} className="flex min-w-0 flex-col gap-1 outline-none after:absolute after:inset-0 focus-visible:after:shadow-[inset_0_0_0_4px_var(--uui-ring)]">
                 <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)] sm:text-base sm:leading-6">
                   {s.video?.title ? glue(s.video.title) : t('history.videoGone')}
@@ -75,17 +75,13 @@ export function HistoryPage() {
               </Link>
               <div className="relative z-10 col-span-2 flex items-center justify-end gap-3 sm:col-span-1">
                 {s.rating ? <StarRating value={s.rating} size="sm" /> : null}
+                {/* zrobione: zielony znaczek; niezrobione bez oznaczenia; bez usuwania z historii */}
                 {s.done_at ? (
                   <span className="uui-badge uui-badge-success">
                     <Check className="size-3" aria-hidden />
                     {t('session.done')}
                   </span>
-                ) : (
-                  <span className="uui-badge">{t('history.todo')}</span>
-                )}
-                <button type="button" aria-label={t('history.delete')} onClick={() => handleDelete(s.id)} className="uui-button uui-button-secondary uui-button-icon">
-                  <Trash2 aria-hidden />
-                </button>
+                ) : null}
               </div>
             </li>
           ))}
