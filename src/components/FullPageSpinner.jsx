@@ -13,13 +13,13 @@ export function PilatesBall({ className = 'size-20' }) {
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
       <defs>
         <radialGradient id={`${id}-body`} cx="38%" cy="32%" r="72%">
-          <stop offset="0" stopColor="#f2d6c8" />
-          <stop offset="0.55" stopColor="#d9a691" />
-          <stop offset="1" stopColor="#a96f5b" />
+          <stop offset="0" stopColor="#e2e8d9" />
+          <stop offset="0.55" stopColor="#a9b99b" />
+          <stop offset="1" stopColor="#6c7d60" />
         </radialGradient>
         <radialGradient id={`${id}-shade`} cx="70%" cy="78%" r="65%">
-          <stop offset="0" stopColor="#5a3326" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#5a3326" stopOpacity="0" />
+          <stop offset="0" stopColor="#2f3a2a" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#2f3a2a" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={`${id}-shine`} cx="50%" cy="50%" r="50%">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.75" />
@@ -32,7 +32,7 @@ export function PilatesBall({ className = 'size-20' }) {
       <circle cx="12" cy="12" r="11" fill={`url(#${id}-body)`} />
       <g clipPath={`url(#${id}-clip)`}>
         <g className="mata-ball-roll">
-          <circle cx="12" cy="5.2" r="0.9" fill="#8f5a47" fillOpacity="0.45" />
+          <circle cx="12" cy="5.2" r="0.9" fill="#56664c" fillOpacity="0.45" />
         </g>
       </g>
       <circle cx="12" cy="12" r="11" fill={`url(#${id}-shade)`} />
