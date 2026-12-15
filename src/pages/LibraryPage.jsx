@@ -33,12 +33,12 @@ function countWords(n, c, lang) {
 const fold = (text) => (text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
 
 /** Lista rozwijana w stylu Untitled UI (natywny select + chevron z Lucide). */
-function FilterSelect({ id, label, value, onChange, children }) {
+function FilterSelect({ id, label, value, onChange, children, disabled }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="uui-label">{label}</label>
       <div className="relative">
-        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
+        <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}
           className="uui-input cursor-pointer appearance-none pr-10">
           {children}
         </select>
@@ -112,14 +112,16 @@ export function LibraryPage({ saved = false }) {
       ) : (
         <PageHeader title={t('nav.library')}>
           {/* zawsze łączna liczba wszystkich filmów w katalogu (niezależnie od filtrów) */}
-          {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : t('library.lead')}
+          {/* podczas ładowania twarda spacja trzyma wysokość linii, żeby nic nie podskakiwało */}
+          {!videos ? '\u00a0' : videos.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : t('library.lead')}
         </PageHeader>
       )}
 
       {/* Filtry i wyszukiwanie, zawsze widoczne (wzór: katalog Wytchnienie Studio) */}
-      {inList?.length > 0 && (
+      {/* filtry widać od razu (zablokowane do czasu wczytania filmów), żeby układ nie skakał po załadowaniu */}
+      {(!inList || inList.length > 0) && (
         <section className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_280px]" aria-label={t('library.filters')}>
-          <FilterSelect id="f-category" label={t('library.category')} value={category} onChange={setCategory}>
+          <FilterSelect disabled={!inList} id="f-category" label={t('library.category')} value={category} onChange={setCategory}>
             <option value="all">{t('library.any')}</option>
             {CATEGORIES.map((c) => {
               const n = countBy('category', (v) => v.category === c)
@@ -127,7 +129,7 @@ export function LibraryPage({ saved = false }) {
               return <option key={c} value={c}>{t('library.categories')[c]} ({n})</option>
             })}
           </FilterSelect>
-          <FilterSelect id="f-trainer" label={t('library.trainer')} value={trainer} onChange={setTrainer}>
+          <FilterSelect disabled={!inList} id="f-trainer" label={t('library.trainer')} value={trainer} onChange={setTrainer}>
             <option value="all">{t('library.any')}</option>
             {channelTitles.map(([title]) => {
               const n = countBy('trainer', (v) => v.channel_title === title)
@@ -135,7 +137,7 @@ export function LibraryPage({ saved = false }) {
               return <option key={title} value={title}>{title} ({n})</option>
             })}
           </FilterSelect>
-          <FilterSelect id="f-duration" label={t('library.duration')} value={duration} onChange={setDuration}>
+          <FilterSelect disabled={!inList} id="f-duration" label={t('library.duration')} value={duration} onChange={setDuration}>
             <option value="all">{t('library.any')}</option>
             {DURATIONS.map((d) => {
               const n = durationCount(d)
@@ -143,7 +145,7 @@ export function LibraryPage({ saved = false }) {
               return <option key={d.key} value={d.key}>{t(`library.duration.${d.key}`)} ({n})</option>
             })}
           </FilterSelect>
-          <FilterSelect id="f-intensity" label={t('library.intensity')} value={intensity} onChange={setIntensity}>
+          <FilterSelect disabled={!inList} id="f-intensity" label={t('library.intensity')} value={intensity} onChange={setIntensity}>
             <option value="all">{t('library.any')}</option>
             {[1, 2, 3, 4].map((n) => {
               const count = countBy('intensity', (v) => v.intensity === n)
@@ -153,7 +155,7 @@ export function LibraryPage({ saved = false }) {
           </FilterSelect>
           <div className="relative sm:col-span-2 lg:col-span-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-[var(--uui-placeholder)]" aria-hidden />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+            <input type="search" disabled={!inList} value={query} onChange={(e) => setQuery(e.target.value)}
               aria-label={t('library.search')} placeholder={t('library.searchPlaceholder')}
               className="uui-input pl-[42px]" />
           </div>
