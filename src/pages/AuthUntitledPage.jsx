@@ -105,12 +105,14 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
         </div>
 
         <div className="flex flex-1 items-center justify-center py-12">
-          <div className={`uui-card flex w-full ${cardWidth} flex-col gap-8`}>
+          <div className={`uui-card flex w-full ${cardWidth} flex-col gap-[62px]`}>
             <div className="flex flex-col gap-3">
               <h1 className="font-sans text-[30px] leading-[38px] font-semibold tracking-normal whitespace-pre-line">{copy.title}</h1>
               <p className="text-base text-[var(--uui-text-tertiary)]">{copy.lead}</p>
             </div>
 
+            {/* Jak w Figmie (Logowanie 265:2): nagłówek 62 px nad resztą, a Google, pola i przyciski co 24 px */}
+            <div className="flex flex-col gap-6">
             {/* Najpierw Google, potem email (wzór logowania Untitled UI) */}
             <div className="flex flex-col gap-6">
               <button type="button" disabled={busy} onClick={handleGoogle} className="uui-btn uui-btn-secondary" style={{ gap: 12 }}>
@@ -180,6 +182,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                 <span className="font-semibold text-[var(--uui-text-secondary)]">{t('auth.mock')}</span> {t('auth.mockNote')} {DEMO_EMAIL} / {DEMO_PASSWORD}.
               </p>
             )}
+            </div>
           </div>
         </div>
 
