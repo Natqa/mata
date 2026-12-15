@@ -9,6 +9,7 @@ import { VideoThumb } from '@/components/Video'
 import { deleteSession, listSessions } from '@/lib/api'
 import { dateLabel } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { glue } from '@/lib/typography'
 import photo from '@/assets/historia-cieple.jpg'
 
 export function HistoryPage() {
@@ -64,7 +65,7 @@ export function HistoryPage() {
               <VideoThumb video={s.video} />
               <Link to={`/s/${s.id}`} className="flex min-w-0 flex-col gap-1 outline-none after:absolute after:inset-0 focus-visible:after:shadow-[inset_0_0_0_4px_var(--uui-ring)]">
                 <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)] sm:text-base sm:leading-6">
-                  {s.video?.title ?? t('history.videoGone')}
+                  {s.video?.title ? glue(s.video.title) : t('history.videoGone')}
                 </span>
                 <span className="line-clamp-1 text-sm text-[var(--uui-text-tertiary)]">{t('q.open')}{s.mood}{t('q.close')}</span>
                 <span className="text-sm text-[var(--uui-placeholder)]">{dateLabel(s.created_at)}</span>

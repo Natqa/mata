@@ -10,6 +10,7 @@ import { listVideos } from '@/lib/api'
 import { useFavorites } from '@/lib/favorites'
 import { isMockVideo, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { glue } from '@/lib/typography'
 
 // Przedziały długości (jak w katalogu Wytchnienie Studio): [od, do) w minutach
 const CATEGORIES = ['joga', 'pilates', 'stretching']
@@ -183,7 +184,7 @@ export function LibraryPage({ saved = false }) {
               <>
                 <VideoThumb video={v} />
                 <span className="flex flex-col gap-1 px-1">
-                  <span className="line-clamp-2 text-base leading-6 font-semibold text-[var(--uui-text-primary)]">{v.title}</span>
+                  <span className="line-clamp-2 text-base leading-6 font-semibold text-[var(--uui-text-primary)]">{glue(v.title)}</span>
                   <span className="text-sm text-[var(--uui-text-tertiary)]">
                     {v.channel_title}
                     {v.category ? ` · ${t('library.categories')[v.category]}` : null}

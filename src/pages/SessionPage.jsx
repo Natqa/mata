@@ -11,6 +11,7 @@ import { getSession, setSessionDone } from '@/lib/api'
 import { useFavorites } from '@/lib/favorites'
 import { dateLabel, isMockVideo, minutes, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { glue } from '@/lib/typography'
 import { cn } from '@/lib/utils'
 
 /** Strzałka „Wróć”: zamyka widok filmu i wraca tam, skąd przyszła osoba (albo na stronę główną). */
@@ -92,7 +93,7 @@ export function SessionPage() {
         <section className="flex min-w-0 flex-col gap-6">
           <VideoPlayer video={active.video} />
           <div className="flex flex-col gap-1">
-            <h1 className="uui-heading text-2xl leading-8">{active.video.title}</h1>
+            <h1 className="uui-heading text-2xl leading-8">{glue(active.video.title)}</h1>
             <p className="text-base text-[var(--uui-text-tertiary)]">
               {minutes(active.video.duration_sec)} · {active.video.channel_title}
             </p>
@@ -137,7 +138,7 @@ export function SessionPage() {
               <Sparkles className="size-4 text-[var(--uui-text-tertiary)]" aria-hidden />
               {active.main ? t('session.why') : t('session.alternative')}
             </span>
-            <p className="text-sm leading-5 text-[var(--uui-text-tertiary)]">{active.reason}</p>
+            <p className="text-sm leading-5 text-[var(--uui-text-tertiary)]">{glue(active.reason)}</p>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -157,7 +158,7 @@ export function SessionPage() {
                 >
                   <VideoThumb video={o.video} className="rounded-md" />
                   <span className="flex min-w-0 flex-col items-start gap-1">
-                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)]">{o.video.title}</span>
+                    <span className="line-clamp-2 text-sm leading-5 font-semibold text-[var(--uui-text-primary)]">{glue(o.video.title)}</span>
                     {o.main ? <span className="uui-badge">{t('session.aiPick')}</span> : <span className="text-sm text-[var(--uui-text-tertiary)]">{t('session.alternative')}</span>}
                   </span>
                 </button>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { glue } from '@/lib/typography'
 
 /**
  * Wersja polska i angielska. Teksty są w jednym słowniku (PL i EN obok siebie),
@@ -245,7 +246,8 @@ export function tr(key, vars) {
   if (vars && typeof text === 'string') {
     text = text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
   }
-  return text
+  // krótkie słowa i liczby sklejone z następnym wyrazem (bez „wiszących” spójników)
+  return glue(text)
 }
 
 export const currentLang = () => current
