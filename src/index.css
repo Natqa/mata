@@ -319,19 +319,19 @@
    tryb jasny (białe tło) i ciemny (Gray 950). Zdjęcie w kolorze kliszy Wytchnienia
    z poziomymi smugami ruchu, które "oddychają". */
 .uui {
-  /* Jasny tryb = kontra ciemnego (ciepły grafit): ciepła kość słoniowa zamiast czystej bieli */
-  --uui-bg: #faf9f5;
-  --uui-bg-secondary: #f0eee6;
-  --uui-border: #d6d3c8;
-  --uui-border-secondary: #e6e3d9;
+  /* Jasny tryb = kontra ciemnego (ciepły grafit): przybrudzona biel zamiast czystej bieli */
+  --uui-bg: #fbfaf8;
+  --uui-bg-secondary: #f3f2ef;
+  --uui-border: #dcdad5;
+  --uui-border-secondary: #ebe9e5;
   --uui-text-primary: #262624;
   --uui-text-secondary: #3d3c38;
   --uui-text-tertiary: #65635c;
   --uui-placeholder: #87857d;
   --uui-btn: #262624;
   --uui-btn-hover: #30302e;
-  --uui-btn-text: #faf9f5;
-  --uui-ring: #e6e3d9;
+  --uui-btn-text: #fbfaf8;
+  --uui-ring: #ebe9e5;
   --uui-error: #d92d20;
   --uui-favorite: #e31b54; /* Untitled UI Rose 600 — serce ulubionych */
   --uui-shadow-xs: 0 1px 2px rgb(38 38 36 / 0.05);
@@ -584,7 +584,7 @@
 
 /* ===== Ekrany po zalogowaniu w stylu Untitled UI (te same tokeny co logowanie .uui) ===== */
 .uui {
-  --uui-thumb: #f0eee6;
+  --uui-thumb: #f3f2ef;
   --uui-icon: #a6a39a;
   --uui-success-bg: #ecfdf3;
   --uui-success-border: #abefc6;
