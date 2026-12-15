@@ -39,7 +39,6 @@ export default function App() {
           <Routes>
             <Route element={<PublicOnlyRoute />}>
               {/* Główne logowanie = ekran z Figmy (sekcja Mata, 150:37): karuzela z ciepłymi zdjęciami */}
-              <Route path="/proba-ladowania" element={<MemojiSpinnerDemo />} />
               <Route path="/login" element={<AuthCarouselPage mode="login" warm routes={MAIN_ROUTES} />} />
               <Route path="/signup" element={<AuthCarouselPage mode="signup" warm routes={MAIN_ROUTES} />} />
               {/* Stary różowy ekran logowania zostaje jako kopia */}
@@ -74,11 +73,13 @@ export default function App() {
               <Route path="/s/:id" element={<SessionPage />} />
               <Route path="/historia" element={<HistoryPage />} />
               <Route path="/katalog" element={<LibraryPage />} />
-                <Route path="/zapisane" element={<LibraryPage saved />} />
+              <Route path="/zapisane" element={<LibraryPage saved />} />
               <Route path="/biblioteka" element={<Navigate to="/katalog" replace />} />
               <Route path="/profil" element={<ProfilePage />} />
             </Route>
 
+            {/* Próba ekranu ładowania z Memoji, dostępna zawsze (bez logowania) */}
+            <Route path="/proba-ladowania" element={<MemojiSpinnerDemo />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Toaster />
