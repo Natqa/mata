@@ -90,9 +90,9 @@ export function HistoryPage() {
       )}
       </div>
       {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania.
-          Przyklejone (sticky): lista historii się przewija, a zdjęcie zostaje 32 px od góry okna. */}
+          Przyklejone (sticky): lista historii się przewija, a zdjęcie zostaje 32 px pod przyklejoną nawigacją (73 px). */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] max-h-[calc(100svh-64px)] w-full rounded-3xl object-cover lg:sticky lg:top-8 lg:block" />
+        className="hidden aspect-[466/748] max-h-[calc(100svh-137px)] w-full rounded-3xl object-cover lg:sticky lg:top-[105px] lg:block" />
       </div>
     </PageShell>
   )

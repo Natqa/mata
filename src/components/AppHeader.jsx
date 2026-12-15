@@ -18,7 +18,8 @@ const LINKS = [
 export function AppHeader({ dark, onToggleTheme }) {
   const { t } = useT()
   return (
-    <header className="border-b border-[var(--uui-border-secondary)] bg-[var(--uui-bg)]">
+    {/* przyklejony u góry: przy przewijaniu (np. Historii) nawigacja zostaje widoczna */}
+    <header className="sticky top-0 z-40 border-b border-[var(--uui-border-secondary)] bg-[var(--uui-bg)]">
       <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
         <nav className="flex items-center gap-4 sm:gap-6" aria-label={t('nav.main')}>
           <Logo />
