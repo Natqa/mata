@@ -89,7 +89,7 @@ function AiMessage({ text }) {
       {/* niewidoczna miarka: docelowy rozmiar ramki dla pełnej wiadomości */}
       <div ref={sizer} aria-hidden className={`invisible absolute bottom-5 left-5 w-max max-w-[calc(100%-152px)] ${frame}`}>
         {label}
-        <p className="mt-2 text-xl leading-[30px] font-medium">{t('q.open')}{text}{t('q.close')}</p>
+        <p className="mt-2 text-lg leading-7 font-medium">{t('q.open')}{text}{t('q.close')}</p>
       </div>
 
       <p className="sr-only" aria-live="polite">{t('auth.aiExample')} {text}</p>
@@ -99,7 +99,7 @@ function AiMessage({ text }) {
         style={box ? { width: box.w, height: box.h } : undefined}>
         <div style={box ? { width: box.w - 42 } : undefined}>
           {label}
-          <p className="mt-2 text-xl leading-[30px] font-medium">
+          <p className="mt-2 text-lg leading-7 font-medium">
             {t('q.open')}{text.slice(0, typed)}{done && t('q.close')}
             {/* kursor nie zajmuje miejsca w linii, więc nie przesuwa ostatniego słowa do nowej linii */}
             <span className="relative inline-block w-0 align-baseline">
