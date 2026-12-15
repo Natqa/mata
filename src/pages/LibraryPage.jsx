@@ -22,6 +22,13 @@ const DURATIONS = [
 ]
 
 /** Bez wielkości liter i polskich znaków, żeby „skret” znalazło „Skręty”. */
+/** Odmiana liczebnika: 1 film, 2–4 filmy, 5+ filmów (EN: video / videos). */
+function countWords(n, c, lang) {
+  if (lang === 'en') return { films: n === 1 ? 'video' : 'videos', channels: c === 1 ? 'channel' : 'channels' }
+  const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
+  return { films: n === 1 ? 'film' : few ? 'filmy' : 'filmów', channels: c === 1 ? 'kanału' : 'kanałów' }
+}
+
 const fold = (text) => (text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
 
 /** Lista rozwijana w stylu Untitled UI (natywny select + chevron z Lucide). */
@@ -47,7 +54,7 @@ export function LibraryPage() {
   // /katalog?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
-  const { t } = useT()
+  const { t, lang } = useT()
   // filtry (zawsze widoczne): rodzaj, prowadząca, czas trwania, intensywność + wyszukiwanie
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -106,7 +113,7 @@ export function LibraryPage() {
   return (
     <PageShell>
       <PageHeader title={t('nav.library')}>
-        {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length }) : ''}
+        {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : ''}
         {t('library.lead')}
       </PageHeader>
 
