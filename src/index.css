@@ -732,17 +732,3 @@
   .mata-memoji-in { animation-duration: 0.01s; }
   .mata-memoji-spin { animation-duration: 6s; }
 }
-
-/* Suwak „Ile masz czasu?”: tor 6 px, wypełniony do kciuka (--p), kciuk 20 px w kolorze przycisku */
-.mata-range { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; cursor: pointer; outline: none; }
-.mata-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px;
-  background: linear-gradient(to right, var(--uui-btn) 0 var(--p), var(--uui-border) var(--p) 100%); }
-.mata-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--uui-border); }
-.mata-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--uui-btn); }
-.mata-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
-  background: var(--uui-btn); border: 3px solid var(--uui-bg); box-shadow: 0 0 0 1px var(--uui-border), 0 1px 3px rgb(0 0 0 / 0.15); transition: transform 150ms ease; }
-.mata-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--uui-btn);
-  border: 3px solid var(--uui-bg); box-shadow: 0 0 0 1px var(--uui-border), 0 1px 3px rgb(0 0 0 / 0.15); }
-.mata-range:active::-webkit-slider-thumb { transform: scale(1.1); }
-.mata-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--uui-border), 0 0 0 5px var(--uui-ring); }
-.mata-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--uui-border), 0 0 0 5px var(--uui-ring); }

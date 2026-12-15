@@ -42,8 +42,6 @@ export function HomePage() {
   }
 
   const emptyLibrary = videoCount === 0
-  const timeIndex = Math.max(0, TIME_OPTIONS.indexOf(maxMinutes))
-  const timeLabel = (value) => (value ? t('home.upTo', { n: value }) : t('home.noLimit'))
 
   return (
     <PageShell>
@@ -83,25 +81,24 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Ile masz czasu? — suwak (oś) z 4 przystankami: 15, 30, 45 min i bez limitu */}
-          <div className="flex w-full max-w-[420px] flex-col gap-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <label htmlFor="time" className="uui-label">{t('home.time')}</label>
-              <span className="text-sm font-semibold text-[var(--uui-text-primary)]" aria-hidden>{timeLabel(maxMinutes)}</span>
-            </div>
-            <input id="time" type="range" min={0} max={TIME_OPTIONS.length - 1} step={1}
-              value={timeIndex} onChange={(e) => setMaxMinutes(TIME_OPTIONS[Number(e.target.value)])}
-              aria-valuetext={timeLabel(maxMinutes)}
-              className="mata-range" style={{ '--p': `${(timeIndex / (TIME_OPTIONS.length - 1)) * 100}%` }} />
-            {/* podziałka: etykiety pod przystankami (klik też ustawia czas) */}
-            <div className="relative h-5" aria-hidden>
-              {TIME_OPTIONS.map((value, i) => (
-                <button key={value} type="button" tabIndex={-1} onClick={() => setMaxMinutes(value)}
-                  style={{ left: `calc(10px + (100% - 20px) * ${i / (TIME_OPTIONS.length - 1)})` }}
-                  className={`absolute top-0 -translate-x-1/2 text-xs whitespace-nowrap transition-colors ${i === timeIndex ? 'font-semibold text-[var(--uui-text-primary)]' : 'text-[var(--uui-text-tertiary)] hover:text-[var(--uui-text-secondary)]'}`}>
-                  {value ? t('home.minutes', { n: value }) : t('home.noLimit')}
-                </button>
-              ))}
+          <div className="flex flex-col gap-1.5">
+            <span id="time-label" className="uui-label">{t('home.time')}</span>
+            <div className="inline-flex w-fit overflow-hidden rounded-lg border border-[var(--uui-border)] shadow-[var(--uui-shadow-xs)]" role="radiogroup" aria-labelledby="time-label">
+              {TIME_OPTIONS.map((value, i) => {
+                const on = maxMinutes === value
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setMaxMinutes(value)}
+                    className={`h-10 px-4 text-sm font-semibold outline-none transition-colors focus-visible:z-10 focus-visible:shadow-[inset_0_0_0_2px_var(--uui-border)] ${i ? 'border-l border-[var(--uui-border)]' : ''} ${on ? 'bg-[var(--uui-bg-secondary)] text-[var(--uui-text-primary)]' : 'bg-[var(--uui-bg)] text-[var(--uui-text-secondary)] hover:bg-[var(--uui-bg-secondary)]'}`}
+                  >
+                    {value ? t('home.upTo', { n: value }) : t('home.noLimit')}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
