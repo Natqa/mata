@@ -91,7 +91,7 @@ export function HistoryPage() {
       {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania.
           Przyklejone (sticky): lista historii się przewija, a zdjęcie zaczyna się na wysokości listy (jak w Figmie 265:407: 98 px pod tytułem) i tam zostaje. */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] max-h-[calc(100svh-219px)] w-full rounded-3xl object-cover lg:sticky lg:top-[195px] lg:mt-[98px] lg:block" />
+        className="hidden aspect-[466/748] max-h-[calc(100svh-219px)] w-full rounded-3xl object-cover lg:sticky lg:top-[195px] lg:mt-[98px] lg:block lg:aspect-auto lg:h-[652px]" />
       </div>
     </PageShell>
   )

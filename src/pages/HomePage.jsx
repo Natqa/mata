@@ -110,9 +110,9 @@ export function HomePage() {
           </div>
         </form>
       </section>
-      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania */}
+      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px; jak w Figmie zaczyna się na wysokości „Twój nastrój” (126 px niżej) i ma 626 px */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:block" />
+        className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:mt-[126px] lg:block lg:aspect-auto lg:h-[626px]" />
       </div>
       {busy && <BallOverlay label={t('home.busy')} />}
     </PageShell>
