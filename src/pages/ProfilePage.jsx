@@ -1,42 +1,78 @@
-import { Loader2, Mail } from 'lucide-react'
-import { useState } from 'react'
+import { Loader2, Mail, Trash2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { PageHeader, PageShell } from '@/components/AppHeader'
 import { UuiAvatar } from '@/components/UserMenu'
 import { useAuth } from '@/context/AuthContext'
+import { squareJpeg, uploadAvatar } from '@/lib/avatar'
 import { useT } from '@/lib/i18n'
-import { displayName } from '@/lib/uuiTheme'
+import { avatarUrl, displayName } from '@/lib/uuiTheme'
 
-/** Dane użytkownika (Untitled UI, układ ustawień: opis po lewej, pola po prawej). */
+const MAX_PHOTO = 5 * 1024 * 1024
+
+/**
+ * Dane użytkownika (Untitled UI, układ ustawień: opis po lewej, pola po prawej).
+ * Jak w Figmie (265:675): sam tytuł, jedno pole „Imię”, email tylko do odczytu, awatar ze zdjęciem.
+ */
 export function ProfilePage() {
   const { user, updateProfile } = useAuth()
   const { t } = useT()
   const meta = user?.user_metadata ?? {}
+  const savedPhoto = avatarUrl(user)
   const [firstName, setFirstName] = useState(meta.first_name ?? '')
-  const [lastName, setLastName] = useState(meta.last_name ?? '')
+  // nowe zdjęcie czeka na „Zapisz zmiany”: blob do wysłania + podgląd; null = usunięte
+  const [photo, setPhoto] = useState(undefined)
   const [busy, setBusy] = useState(false)
+  const fileInput = useRef(null)
 
-  const changed = firstName.trim() !== (meta.first_name ?? '') || lastName.trim() !== (meta.last_name ?? '')
+  const preview = photo === undefined ? savedPhoto : photo?.url ?? null
+  useEffect(() => () => { if (photo?.url) URL.revokeObjectURL(photo.url) }, [photo])
+
+  const changed = firstName.trim() !== (meta.first_name ?? '') || photo !== undefined
+
+  async function handleFile(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) return toast.error(t('profile.notImage'))
+    if (file.size > MAX_PHOTO) return toast.error(t('profile.tooBig'))
+    try {
+      const blob = await squareJpeg(file)
+      setPhoto({ blob, url: URL.createObjectURL(blob) })
+    } catch {
+      toast.error(t('profile.notImage'))
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
     setBusy(true)
-    const { error } = await updateProfile({ first_name: firstName.trim(), last_name: lastName.trim() })
-    setBusy(false)
-    if (error) toast.error(error.message)
-    else toast(t('profile.saved'))
+    try {
+      const data = { first_name: firstName.trim() }
+      if (photo) data.avatar_url = await uploadAvatar(user.id, photo.blob)
+      // usunięte zdjęcie: wracamy do zdjęcia z Google (jeśli jest) albo do litery
+      if (photo === null) data.avatar_url = null
+      const { error } = await updateProfile(data)
+      if (error) throw error
+      setPhoto(undefined)
+      toast(t('profile.saved'))
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   function handleCancel() {
     setFirstName(meta.first_name ?? '')
-    setLastName(meta.last_name ?? '')
+    setPhoto(undefined)
   }
 
-  const preview = firstName.trim() || displayName(user)
+  const name = firstName.trim() || displayName(user)
 
   return (
     <PageShell>
-      <PageHeader title={t('profile.title')}>{t('profile.lead')}</PageHeader>
+      <PageHeader title={t('profile.title')} />
 
       <form onSubmit={handleSubmit} className="uui-panel flex flex-col">
         <div className="flex flex-col gap-1 border-b border-[var(--uui-border-secondary)] px-6 py-5">
@@ -46,19 +82,9 @@ export function ProfilePage() {
 
         <div className="flex flex-col divide-y divide-[var(--uui-border-secondary)] px-6">
           <div className="grid gap-4 py-5 md:grid-cols-[280px_1fr] md:gap-8">
-            <span className="uui-label">{t('profile.name')}</span>
-            <div className="grid max-w-[512px] gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="first-name" className="uui-label">{t('profile.first')}</label>
-                <input id="first-name" required autoComplete="given-name" placeholder={t('profile.firstPlaceholder')}
-                  className="uui-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="last-name" className="uui-label">{t('profile.last')} <span className="font-normal text-[var(--uui-text-tertiary)]">{t('common.optional')}</span></label>
-                <input id="last-name" autoComplete="family-name" placeholder={t('profile.lastPlaceholder')}
-                  className="uui-input" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-              </div>
-            </div>
+            <label htmlFor="first-name" className="uui-label">{t('profile.first')}</label>
+            <input id="first-name" required autoComplete="given-name" placeholder={t('profile.firstPlaceholder')}
+              className="uui-input max-w-[248px]" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
           </div>
 
           <div className="grid gap-4 py-5 md:grid-cols-[280px_1fr] md:gap-8">
@@ -78,9 +104,26 @@ export function ProfilePage() {
               <span className="uui-label">{t('profile.avatar')}</span>
               <span className="text-sm text-[var(--uui-text-tertiary)]">{t('profile.avatarHint')}</span>
             </div>
-            <div className="flex items-center gap-4">
-              <UuiAvatar name={preview} size={64} />
-              <span className="text-sm text-[var(--uui-text-tertiary)]">{t('profile.preview')} <strong className="font-semibold text-[var(--uui-text-secondary)]">{preview}</strong></span>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-4">
+                <UuiAvatar name={name} size={64} src={preview} />
+                <span className="text-sm text-[var(--uui-text-tertiary)]">{t('profile.preview')} <strong className="font-semibold text-[var(--uui-text-secondary)]">{name}</strong></span>
+              </div>
+              {/* wgrywanie zdjęcia: przycisk otwiera wybór pliku; zapis dopiero po „Zapisz zmiany” */}
+              <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={handleFile} />
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => fileInput.current?.click()} className="uui-button uui-button-secondary uui-button-sm">
+                  <Upload aria-hidden />
+                  {preview ? t('profile.change') : t('profile.upload')}
+                </button>
+                {preview && (
+                  <button type="button" onClick={() => setPhoto(null)} className="uui-button uui-button-secondary uui-button-sm">
+                    <Trash2 aria-hidden />
+                    {t('profile.removePhoto')}
+                  </button>
+                )}
+              </div>
+              <p className="text-sm text-[var(--uui-text-tertiary)]">{t('profile.photoRules')}</p>
             </div>
           </div>
         </div>
