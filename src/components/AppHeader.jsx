@@ -20,7 +20,7 @@ export function AppHeader({ dark, onToggleTheme }) {
   // przyklejony u góry: przy przewijaniu (np. Historii) nawigacja zostaje widoczna
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--uui-border-secondary)] bg-[var(--uui-bg)]">
-      <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-[72px] max-w-[1244px] items-center justify-between gap-4 px-4 sm:px-6">
         <nav className="flex items-center gap-4 sm:gap-6" aria-label={t('nav.main')}>
           <Logo />
           <div className="flex items-center gap-1">
@@ -51,9 +51,9 @@ export function PageShell({ children }) {
   return (
     <div className={`uui ${dark ? 'dark' : ''} flex min-h-svh flex-col bg-[var(--uui-bg)] text-[var(--uui-text-primary)] transition-colors duration-300`}>
       <AppHeader dark={dark} onToggleTheme={toggleTheme} />
-      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">{children}</main>
+      <main className="mx-auto flex w-full max-w-[1244px] flex-1 flex-col gap-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">{children}</main>
       <footer className="border-t border-[var(--uui-border-secondary)]">
-        <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6"><SiteFooter /></div>
+        <div className="mx-auto max-w-[1244px] px-4 py-8 sm:px-6"><SiteFooter /></div>
       </footer>
     </div>
   )

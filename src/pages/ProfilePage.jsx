@@ -38,7 +38,7 @@ export function ProfilePage() {
     <PageShell>
       <PageHeader title={t('profile.title')}>{t('profile.lead')}</PageHeader>
 
-      <form onSubmit={handleSubmit} className="uui-panel flex w-full max-w-[831px] flex-col">
+      <form onSubmit={handleSubmit} className="uui-panel flex flex-col">
         <div className="flex flex-col gap-1 border-b border-[var(--uui-border-secondary)] px-6 py-5">
           <h2 className="uui-heading text-lg leading-7">{t('profile.section')}</h2>
           <p className="text-sm text-[var(--uui-text-tertiary)]">{t('profile.sectionLead')}</p>
