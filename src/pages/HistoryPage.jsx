@@ -16,7 +16,7 @@ import photo from '@/assets/historia-cieple.jpg'
 
 export function HistoryPage() {
   const [sessions, setSessions] = useState(null)
-  const { t, lang } = useT()
+  const { t } = useT()
   const favorites = useFavorites()
 
   useEffect(() => {
@@ -29,21 +29,13 @@ export function HistoryPage() {
   }, [])
 
   // Strona ma wysokość okna jak „Jak się czujesz?”: na szerokim ekranie lista przewija się w swoim okienku, obok zdjęcia tej samej wysokości.
-  const doneCount = sessions?.filter((s) => s.done_at).length ?? 0
-  const ratings = sessions?.filter((s) => s.rating).map((s) => s.rating) ?? []
-  const average = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1).replace('.', lang === 'pl' ? ',' : '.') : null
 
   return (
     <PageShell>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_466px]">
       <div className="flex min-w-0 flex-col gap-8">
-      <div>
-      <PageHeader title={t('nav.history')}>
-        {sessions?.length
-          ? t('history.stats', { n: sessions.length, done: doneCount }) + (average ? t('history.average', { avg: average }) : '')
-          : t('history.lead')}
-      </PageHeader>
-      </div>
+      {/* sam tytuł, bez podpisu ze statystykami */}
+      <PageHeader title={t('nav.history')} />
 
       {!sessions ? (
         <div className="grid gap-3">
@@ -55,7 +47,7 @@ export function HistoryPage() {
           <Link to="/" className="uui-button uui-button-primary">{t('history.first')}</Link>
         </div>
       ) : (
-        <ul className="uui-panel divide-y divide-[var(--uui-border-secondary)] overflow-hidden lg:max-h-[max(360px,min(646px,calc(100svh-364px)))] lg:overflow-y-auto">
+        <ul className="uui-panel divide-y divide-[var(--uui-border-secondary)] overflow-hidden lg:max-h-[max(360px,min(678px,calc(100svh-332px)))] lg:overflow-y-auto">
           {sessions.map((s) => (
             <li key={s.id} className="group relative grid grid-cols-[120px_1fr] items-center gap-4 p-3 transition-colors hover:bg-[var(--uui-bg-secondary)] sm:grid-cols-[176px_1fr_auto] sm:p-4 sm:pr-6">
               {/* miniatura z sercem „zapisane” jak w Katalogu (widać, gdy zapisane albo po najechaniu) */}
@@ -89,9 +81,9 @@ export function HistoryPage() {
       )}
       </div>
       {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania.
-          Zaczyna się na wysokości listy (98 px pod tytułem) i ma tę samą wysokość co zdjęcie na „Jak się czujesz?”. Kadr 30% od góry: zostaje miejsce nad głową, a nogi i laptop są widoczne. */}
+          Zaczyna się na wysokości listy (70 px pod tytułem: 38 px tytuł + 32 px odstępu) i ma tę samą wysokość co zdjęcie na „Jak się czujesz?”. Kadr 30% od góry: zostaje miejsce nad głową, a nogi i laptop są widoczne. */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] w-full rounded-3xl object-cover object-[50%_30%] lg:mt-[98px] lg:block lg:aspect-auto lg:h-[max(360px,min(646px,calc(100svh-364px)))]" />
+        className="hidden aspect-[466/748] w-full rounded-3xl object-cover object-[50%_30%] lg:mt-[70px] lg:block lg:aspect-auto lg:h-[max(360px,min(678px,calc(100svh-332px)))]" />
       </div>
     </PageShell>
   )
