@@ -9,8 +9,8 @@ import { useUuiTheme } from '@/lib/uuiTheme'
 
 const LINKS = [
   { to: '/', label: 'nav.home', end: true },
-  { to: '/historia', label: 'nav.history' },
   { to: '/katalog', label: 'nav.library' },
+  { to: '/historia', label: 'nav.history' },
 ]
 
 /** Nagłówek w stylu Untitled UI (jak ekran logowania): logo, nawigacja, tryb jasny/ciemny, konto. */

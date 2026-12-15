@@ -1,4 +1,4 @@
-import { ChevronDown, Heart, Loader2, Plus, RefreshCw, Search, X } from 'lucide-react'
+import { ChevronDown, Heart, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -6,23 +6,10 @@ import { PageHeader, PageShell } from '@/components/AppHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { VideoThumb } from '@/components/Video'
-import { listVideos, syncVideos } from '@/lib/api'
-import { DEFAULT_CHANNELS, channelLabel, channelOnly } from '@/lib/channels'
+import { listVideos } from '@/lib/api'
 import { useFavorites } from '@/lib/favorites'
 import { isMockVideo, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
-import { useAuth } from '@/context/AuthContext'
-import { isAdmin } from '@/lib/admin'
-
-/** Ikona YouTube w stylu lucide (lucide nie ma już ikon marek). */
-function YoutubeIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-      <path d="m10 15 5-3-5-3z" />
-    </svg>
-  )
-}
 
 // Przedziały długości (jak w katalogu Wytchnienie Studio): [od, do) w minutach
 const CATEGORIES = ['joga', 'pilates', 'stretching']
@@ -53,18 +40,14 @@ function FilterSelect({ id, label, value, onChange, children }) {
   )
 }
 
-/** Filmy z kanałów, z których AI wybiera trening. Tu też pobiera się je z YouTube. */
+/** Katalog filmów, z których AI wybiera trening. */
 export function LibraryPage() {
   const [videos, setVideos] = useState(null)
-  const [progress, setProgress] = useState(null) // np. "@oksa.pilatess (2/9)"
-  const [extra, setExtra] = useState('')
   const [params] = useSearchParams()
   // /katalog?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
   const { t } = useT()
-  const { user } = useAuth()
-  const admin = isAdmin(user)
   // filtry (zawsze widoczne): rodzaj, prowadząca, czas trwania, intensywność + wyszukiwanie
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -85,35 +68,6 @@ export function LibraryPage() {
         setVideos([])
       })
   }, [])
-
-  /** Pobiera kanały po kolei. Błąd jednego kanału nie zatrzymuje pozostałych. */
-  async function sync(channels) {
-    let total = 0
-    let skipped = 0
-    const failed = []
-    for (const [i, channel] of channels.entries()) {
-      setProgress(`${channelLabel(channel)} (${i + 1}/${channels.length})`)
-      try {
-        const { count, skipped: notWorkouts = 0 } = await syncVideos(channel, channelOnly(channel))
-        total += count
-        skipped += notWorkouts
-      } catch (err) {
-        failed.push(channelLabel(channel))
-        toast.error(`${channelLabel(channel)}: ${err.message}`)
-      }
-    }
-    setProgress(null)
-    if (total || skipped) {
-      toast(t('library.synced', { n: total }) + (skipped ? t('library.skipped', { n: skipped }) : ''))
-    }
-    if (failed.length < channels.length) setVideos(await listVideos())
-    return failed.length === 0
-  }
-
-  async function handleExtra(event) {
-    event.preventDefault()
-    if (await sync([extra.trim()])) setExtra('')
-  }
 
   const channelTitles = useMemo(() => {
     const counts = new Map()
@@ -145,7 +99,6 @@ export function LibraryPage() {
   }
   // zakładki: Wszystkie i Ulubione (gdy są); prowadzące są w filtrach
   const tabs = [['all', t('library.all'), videos?.length ?? 0], ...(favoriteCount ? [['favorites', t('library.favorites'), favoriteCount]] : [])]
-  const busy = Boolean(progress)
 
   return (
     <PageShell>
@@ -153,45 +106,6 @@ export function LibraryPage() {
         {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length }) : ''}
         {t('library.lead')}
       </PageHeader>
-
-      {/* Kanały i pobieranie filmów widzi tylko administratorka */}
-      {admin && (
-      <section className="uui-panel flex flex-col gap-4 p-4 sm:p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="uui-heading text-lg leading-7">{t('library.channels')}</h2>
-          <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.channelsLead')}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {DEFAULT_CHANNELS.map((c) => (
-            <a key={c} href={c} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--uui-border)] bg-[var(--uui-bg)] py-1 pr-2.5 pl-2 text-sm font-medium text-[var(--uui-text-secondary)] outline-none hover:bg-[var(--uui-bg-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
-              <YoutubeIcon className="size-4 text-[var(--uui-placeholder)]" aria-hidden />
-              {channelLabel(c)}
-            </a>
-          ))}
-        </div>
-        <form onSubmit={handleExtra} className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <input
-            aria-label={t('library.addLabel')}
-            value={extra}
-            onChange={(e) => setExtra(e.target.value)}
-            required
-            placeholder={t('library.addPlaceholder')}
-            className="uui-input"
-          />
-          <button type="submit" disabled={busy} className="uui-button uui-button-secondary">
-            <Plus aria-hidden />
-            {t('library.add')}
-          </button>
-        </form>
-        <div>
-          <button type="button" disabled={busy} onClick={() => sync(DEFAULT_CHANNELS)} className="uui-button uui-button-primary">
-            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
-            {busy ? t('library.fetching', { p: progress }) : videos?.length ? t('library.refresh') : t('library.fetch')}
-          </button>
-        </div>
-      </section>
-      )}
 
       {/* Filtry i wyszukiwanie, zawsze widoczne (wzór: katalog Wytchnienie Studio) */}
       {videos?.length > 0 && (
@@ -254,7 +168,7 @@ export function LibraryPage() {
           {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-video rounded-xl bg-[var(--uui-thumb)]" />)}
         </div>
       ) : videos.length === 0 ? (
-        <p className="text-sm text-[var(--uui-text-tertiary)]">{t(admin ? 'library.empty' : 'library.emptyUser')}</p>
+        <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.emptyUser')}</p>
       ) : (
         <>
         {filtering && (
