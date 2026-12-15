@@ -46,7 +46,8 @@ export function HomePage() {
   return (
     <PageShell>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_466px]">
-      <section className="mx-auto flex w-full max-w-[720px] flex-col gap-8 pt-2 sm:pt-6 lg:mx-0 lg:px-5">
+      {/* tytuł na tej samej wysokości i od tej samej krawędzi co na innych stronach (np. Zapisane) */}
+      <section className="mx-auto flex w-full max-w-[720px] flex-col gap-8 lg:mx-0">
         <div className="flex flex-col gap-2">
           <h1 className="uui-page-title">{t('home.title')}</h1>
           <p className="text-base text-[var(--uui-text-tertiary)]">{t('home.lead')}</p>
@@ -110,9 +111,9 @@ export function HomePage() {
           </div>
         </form>
       </section>
-      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px; jak w Figmie zaczyna się na wysokości tytułu i kończy 40 px nad stopką (728 px) */}
+      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px; zaczyna się na wysokości tytułu (466×748) */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:mt-6 lg:block lg:aspect-auto lg:h-[728px]" />
+        className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:block" />
       </div>
       {busy && <BallOverlay label={t('home.busy')} />}
     </PageShell>
