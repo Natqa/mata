@@ -1,6 +1,6 @@
-import { ChevronDown, Heart, Search, X } from 'lucide-react'
+import { ChevronDown, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageHeader, PageShell } from '@/components/AppHeader'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -47,12 +47,10 @@ function FilterSelect({ id, label, value, onChange, children }) {
   )
 }
 
-/** Katalog filmów, z których AI wybiera trening. */
-export function LibraryPage() {
+/** Katalog filmów, z których AI wybiera trening. Z `saved` to strona „Zapisane” (tylko zapisane filmy). */
+export function LibraryPage({ saved = false }) {
   const [videos, setVideos] = useState(null)
   const [params] = useSearchParams()
-  // /katalog?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
-  const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
   const { t, lang } = useT()
   // filtry (zawsze widoczne): rodzaj, prowadząca, czas trwania, intensywność + wyszukiwanie
@@ -61,11 +59,8 @@ export function LibraryPage() {
   const [trainer, setTrainer] = useState('all')
   const [duration, setDuration] = useState('all')
   const [intensity, setIntensity] = useState('all')
-  // „Zobacz” w powiadomieniu, kliknięte już na tej stronie, też przełącza na Ulubione
-  const lista = params.get('lista')
-  useEffect(() => {
-    if (lista === 'ulubione') setChannelFilter('favorites')
-  }, [lista])
+  // stary link /katalog?lista=ulubione prowadzi teraz do strony Zapisane
+  const oldSavedLink = !saved && params.get('lista') === 'ulubione'
 
   useEffect(() => {
     listVideos()
@@ -82,10 +77,8 @@ export function LibraryPage() {
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   }, [videos])
 
-  const favoriteCount = videos?.filter((v) => favorites.has(v.id)).length ?? 0
-  // po usunięciu ostatniego ulubionego zakładka znika, więc wracamy do „Wszystkie”
-  const filter = channelFilter === 'favorites' && !favoriteCount && favorites.ready && videos ? 'all' : channelFilter
-  const inList = filter === 'favorites' ? videos?.filter((v) => favorites.has(v.id)) : videos
+  // Zapisane: tylko zapisane filmy (dopiero gdy lista zapisanych się wczyta)
+  const inList = saved ? (favorites.ready ? videos?.filter((v) => favorites.has(v.id)) : null) : videos
   const range = DURATIONS.find((d) => d.key === duration)
   const words = fold(query).split(/\s+/).filter(Boolean)
   // Jeden test dla wszystkich filtrów. `skip` pomija jeden filtr, żeby policzyć opcje tej listy
@@ -107,18 +100,21 @@ export function LibraryPage() {
   function clearFilters() {
     setQuery(''); setCategory('all'); setTrainer('all'); setDuration('all'); setIntensity('all')
   }
-  // zakładki: Wszystkie i Ulubione (gdy są); prowadzące są w filtrach
-  const tabs = [['all', t('library.all'), videos?.length ?? 0], ...(favoriteCount ? [['favorites', t('library.favorites'), favoriteCount]] : [])]
+  if (oldSavedLink) return <Navigate to="/zapisane" replace />
 
   return (
     <PageShell>
-      <PageHeader title={t('nav.library')}>
-        {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : ''}
-        {t('library.lead')}
-      </PageHeader>
+      {saved ? (
+        <PageHeader title={t('nav.saved')}>{t('saved.lead')}</PageHeader>
+      ) : (
+        <PageHeader title={t('nav.library')}>
+          {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : ''}
+          {t('library.lead')}
+        </PageHeader>
+      )}
 
       {/* Filtry i wyszukiwanie, zawsze widoczne (wzór: katalog Wytchnienie Studio) */}
-      {videos?.length > 0 && (
+      {inList?.length > 0 && (
         <section className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_280px]" aria-label={t('library.filters')}>
           <FilterSelect id="f-category" label={t('library.category')} value={category} onChange={setCategory}>
             <option value="all">{t('library.any')}</option>
@@ -161,28 +157,13 @@ export function LibraryPage() {
         </section>
       )}
 
-      {favoriteCount > 0 && (
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('library.filter')}>
-          {tabs.map(([key, label, count]) => {
-            const on = filter === key
-            return (
-              <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setChannelFilter(key)}
-                className="uui-nav-item uui-tab gap-2 px-3 py-2 font-semibold">
-                {key === 'favorites' && <Heart className="size-4 fill-[var(--uui-favorite)] text-[var(--uui-favorite)]" aria-hidden />}
-                {label}
-                <span className="uui-badge">{count}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
 
-      {!videos ? (
+      {!inList ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-video rounded-xl bg-[var(--uui-thumb)]" />)}
         </div>
-      ) : videos.length === 0 ? (
-        <p className="text-sm text-[var(--uui-text-tertiary)]">{t('library.emptyUser')}</p>
+      ) : inList.length === 0 ? (
+        <p className="text-sm text-[var(--uui-text-tertiary)]">{t(saved ? 'saved.empty' : 'library.emptyUser')}</p>
       ) : (
         <>
         {filtering && (

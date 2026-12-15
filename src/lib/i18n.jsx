@@ -13,6 +13,9 @@ const DICT = {
   'nav.home': ['Jak się czujesz?', 'How do you feel?'],
   'nav.history': ['Historia', 'History'],
   'nav.library': ['Katalog', 'Catalog'],
+  'nav.saved': ['Zapisane', 'Saved'],
+  'saved.lead': ['Filmy, które zapisałaś serduszkiem w Katalogu albo przy treningu.', 'Videos you saved with the heart in the Catalog or during a workout.'],
+  'saved.empty': ['Nie masz jeszcze zapisanych filmów. Kliknij serduszko przy filmie w Katalogu, a pojawi się tutaj.', 'No saved videos yet. Tap the heart on a video in the Catalog and it will show up here.'],
   'nav.main': ['Główna', 'Main'],
   'common.back': ['Wróć', 'Back'],
   'common.loading': ['Ładowanie…', 'Loading…'],
@@ -154,7 +157,7 @@ const DICT = {
   'library.skipped': [' Pominięto {n} bez ćwiczeń (vlogi, rozmowy, zapowiedzi).', ' Skipped {n} without exercise (vlogs, talks, trailers).'],
   'library.filter': ['Filtr filmów', 'Video filter'],
   'library.all': ['Wszystkie', 'All'],
-  'library.favorites': ['Ulubione', 'Favourites'],
+  'library.favorites': ['Zapisane', 'Saved'],
   'library.filters': ['Filtry', 'Filters'],
   'library.search': ['Szukaj filmu', 'Search videos'],
   'library.searchPlaceholder': ['Wyszukiwanie…', 'Search…'],
@@ -175,15 +178,15 @@ const DICT = {
   'library.emptyUser': ['Katalog jest jeszcze pusty. Zajrzyj później.', 'The catalog is still empty. Check back later.'],
   'library.empty': ['Brak filmów. Kliknij „Pobierz filmy ze wszystkich kanałów”.', 'No videos yet. Click “Fetch videos from all channels”.'],
 
-  // Ulubione
-  'fav.add': ['Dodaj do ulubionych', 'Add to favourites'],
-  'fav.remove': ['Usuń z ulubionych', 'Remove from favourites'],
-  'fav.on': ['W ulubionych', 'In favourites'],
-  'fav.added': ['Dodano do Ulubionych', 'Added to Favourites'],
-  'fav.removed': ['Usunięto z Ulubionych', 'Removed from Favourites'],
+  // Zapisane (dawniej Ulubione)
+  'fav.add': ['Zapisz', 'Save'],
+  'fav.remove': ['Usuń z zapisanych', 'Remove from saved'],
+  'fav.on': ['Zapisano', 'Saved'],
+  'fav.added': ['Zapisano', 'Saved'],
+  'fav.removed': ['Usunięto z Zapisanych', 'Removed from Saved'],
   'fav.see': ['Zobacz', 'View'],
   'fav.undo': ['Cofnij', 'Undo'],
-  'fav.missing': ['Ulubione nie są jeszcze włączone w Supabase (migracja 003).', 'Favourites aren’t enabled in Supabase yet (migration 003).'],
+  'fav.missing': ['Zapisywanie nie jest jeszcze włączone w Supabase (migracja 003).', 'Saving isn’t enabled in Supabase yet (migration 003).'],
 
   // Profil i menu
   'menu.account': ['Menu konta: {name}', 'Account menu: {name}'],

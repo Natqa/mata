@@ -1,5 +1,5 @@
-import { Heart, Moon, Sun } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { Moon, Sun } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { SiteFooter } from '@/components/SiteFooter'
 import { LanguageToggle } from '@/components/LanguageToggle'
@@ -10,6 +10,7 @@ import { useUuiTheme } from '@/lib/uuiTheme'
 const LINKS = [
   { to: '/', label: 'nav.home', end: true },
   { to: '/katalog', label: 'nav.library' },
+  { to: '/zapisane', label: 'nav.saved' },
   { to: '/historia', label: 'nav.history' },
 ]
 
@@ -37,11 +38,6 @@ export function AppHeader({ dark, onToggleTheme }) {
             {/* ikona trybu po kliknięciu: jasny = księżyc, ciemny = słońce */}
             {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
           </button>
-          {/* Ulubione: skrót do listy ulubionych w Katalogu, tuż obok konta */}
-          <Link to="/katalog?lista=ulubione" aria-label={t('library.favorites')} title={t('library.favorites')}
-            className="uui-button uui-button-secondary uui-button-icon">
-            <Heart aria-hidden />
-          </Link>
           <UserMenu dark={dark} />
         </div>
       </div>

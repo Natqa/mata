@@ -72,6 +72,7 @@ export default function App() {
               <Route path="/s/:id" element={<SessionPage />} />
               <Route path="/historia" element={<HistoryPage />} />
               <Route path="/katalog" element={<LibraryPage />} />
+                <Route path="/zapisane" element={<LibraryPage saved />} />
               <Route path="/biblioteka" element={<Navigate to="/katalog" replace />} />
               <Route path="/profil" element={<ProfilePage />} />
             </Route>

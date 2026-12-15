@@ -42,7 +42,7 @@ export function useFavorites() {
       await setFavorite(videoId, on)
       // Jak „Zapisano w: …” na YouTube: po dodaniu link do listy, po usunięciu „Cofnij”.
       if (on) {
-        toast(tr('fav.added'), { action: { label: tr('fav.see'), onClick: () => navigate('/katalog?lista=ulubione') } })
+        toast(tr('fav.added'), { action: { label: tr('fav.see'), onClick: () => navigate('/zapisane') } })
       } else {
         toast(tr('fav.removed'), { action: { label: tr('fav.undo'), onClick: () => toggleRef.current(videoId) } })
       }
