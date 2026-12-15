@@ -4,7 +4,7 @@ import { useUuiTheme } from '@/lib/uuiTheme'
 
 /**
  * Piłka do pilatesu: okrągła, matowa, z miękkim cieniowaniem.
- * Światło i cień stoją w miejscu, a obraca się tylko szew z wentylkiem,
+ * Światło i cień stoją w miejscu, a obraca się tylko wentylek,
  * więc wygląda jak piłka, która się toczy (klasa .mata-ball-roll).
  */
 export function PilatesBall({ className = 'size-20' }) {
@@ -32,7 +32,6 @@ export function PilatesBall({ className = 'size-20' }) {
       <circle cx="12" cy="12" r="11" fill={`url(#${id}-body)`} />
       <g clipPath={`url(#${id}-clip)`}>
         <g className="mata-ball-roll">
-          <path d="M1 12.6c3.4 2.2 7 3.2 11 3.2s7.6-1 11-3.2" fill="none" stroke="#8f5a47" strokeOpacity="0.35" strokeWidth="0.6" strokeLinecap="round" />
           <circle cx="12" cy="5.2" r="0.9" fill="#8f5a47" fillOpacity="0.45" />
         </g>
       </g>
