@@ -165,7 +165,7 @@ const DICT = {
   'history.delete': ['Usuń z historii', 'Remove from history'],
 
   // Katalog
-  'library.count': ['Znajdziesz tu aż {n} {films} z {c} {channels}. ', 'There are as many as {n} {films} from {c} {channels} here. '],
+  'library.count': ['Znajdziesz tu {n} {films} z {c} {channels}.', 'Here you’ll find {n} {films} from {c} {channels}.'],
   'library.lead': ['AI wybiera trening tylko z tych filmów.', 'AI picks workouts only from these videos.'],
   'library.channels': ['Kanały na YouTube', 'YouTube channels'],
   'library.channelsLead': ['Filmy z tych kanałów trafiają do katalogu.', 'Videos from these channels go into the catalog.'],

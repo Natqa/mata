@@ -23,11 +23,11 @@ const DURATIONS = [
 ]
 
 /** Bez wielkości liter i polskich znaków, żeby „skret” znalazło „Skręty”. */
-/** Odmiana liczebnika: 1 film, 2–4 filmy, 5+ filmów (EN: video / videos). */
+/** Odmiana liczebnika: 1 trening, 2–4 treningi, 5+ treningów (EN: workout / workouts). */
 function countWords(n, c, lang) {
-  if (lang === 'en') return { films: n === 1 ? 'video' : 'videos', channels: c === 1 ? 'channel' : 'channels' }
+  if (lang === 'en') return { films: n === 1 ? 'workout' : 'workouts', channels: c === 1 ? 'channel' : 'channels' }
   const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-  return { films: n === 1 ? 'film' : few ? 'filmy' : 'filmów', channels: c === 1 ? 'kanału' : 'kanałów' }
+  return { films: n === 1 ? 'trening' : few ? 'treningi' : 'treningów', channels: c === 1 ? 'kanału' : 'kanałów' }
 }
 
 const fold = (text) => (text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l')
@@ -111,8 +111,8 @@ export function LibraryPage({ saved = false }) {
         <PageHeader title={t('nav.saved')}>{t('saved.lead')}</PageHeader>
       ) : (
         <PageHeader title={t('nav.library')}>
-          {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : ''}
-          {t('library.lead')}
+          {/* zawsze łączna liczba wszystkich filmów w katalogu (niezależnie od filtrów) */}
+          {videos?.length ? t('library.count', { n: videos.length, c: channelTitles.length, ...countWords(videos.length, channelTitles.length, lang) }) : t('library.lead')}
         </PageHeader>
       )}
 
