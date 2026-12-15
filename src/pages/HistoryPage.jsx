@@ -89,9 +89,9 @@ export function HistoryPage() {
       )}
       </div>
       {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px jak panel na ekranie logowania.
-          Zaczyna się na wysokości listy (98 px pod tytułem) i ma tę samą wysokość co zdjęcie na „Jak się czujesz?”. */}
+          Zaczyna się na wysokości listy (98 px pod tytułem) i ma tę samą wysokość co zdjęcie na „Jak się czujesz?”. Kadr 30% od góry: zostaje miejsce nad głową, a nogi i laptop są widoczne. */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] w-full rounded-3xl object-cover object-bottom lg:mt-[98px] lg:block lg:aspect-auto lg:h-[max(360px,min(646px,calc(100svh-364px)))]" />
+        className="hidden aspect-[466/748] w-full rounded-3xl object-cover object-[50%_30%] lg:mt-[98px] lg:block lg:aspect-auto lg:h-[max(360px,min(646px,calc(100svh-364px)))]" />
       </div>
     </PageShell>
   )
