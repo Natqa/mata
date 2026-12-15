@@ -72,9 +72,9 @@ export function HomePage() {
                 className="uui-textarea min-h-[128px]"
               />
             </div>
-            <div className="flex flex-wrap gap-2" aria-label={t('home.chips')}>
+            <div className="flex flex-wrap gap-1.5" aria-label={t('home.chips')}>
               {t('home.chipList').map((chip) => (
-                <button key={chip} type="button" onClick={() => addChip(chip)} className="uui-button uui-button-secondary uui-button-sm">
+                <button key={chip} type="button" onClick={() => addChip(chip)} className="uui-button uui-button-secondary uui-chip">
                   {chip}
                 </button>
               ))}
