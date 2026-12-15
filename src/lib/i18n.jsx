@@ -122,7 +122,7 @@ const DICT = {
   'home.upTo': ['do {n} min', 'up to {n} min'],
   'home.noLimit': ['bez limitu', 'no limit'],
   'home.submit': ['Wybierz trening', 'Pick a workout'],
-  'home.busy': ['AI dobiera trening…', 'AI is picking a workout…'],
+  'home.busy': ['AI wybiera trening…', 'AI is picking a workout…'],
 
   // Sesja
   'session.doneToast': ['Brawo! Trening zapisany jako zrobiony.', 'Well done! Workout marked as done.'],
