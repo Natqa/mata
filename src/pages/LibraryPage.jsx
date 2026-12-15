@@ -105,8 +105,8 @@ export function LibraryPage({ saved = false }) {
 
   return (
     <PageShell>
-      {/* Tytuł przyklejony pod nawigacją (73 px), jak w Historii; filmy przewijają się pod nim, więc ma tło */}
-      <div className="sticky top-[73px] z-30 -mt-6 -mb-6 bg-[var(--uui-bg)] pt-6 pb-6">
+      {/* Tytuł i filtry przyklejone pod nawigacją (73 px) na szerokim ekranie; filmy przewijają się pod nimi, więc jest tło. Na telefonie nie, bo filtry zajęłyby pół ekranu */}
+      <div className="flex flex-col gap-8 bg-[var(--uui-bg)] pt-6 pb-6 -mt-6 -mb-6 lg:sticky lg:top-[73px] lg:z-30">
       {saved ? (
         <PageHeader title={t('nav.saved')}>{t('saved.lead')}</PageHeader>
       ) : (
@@ -115,7 +115,6 @@ export function LibraryPage({ saved = false }) {
           {t('library.lead')}
         </PageHeader>
       )}
-      </div>
 
       {/* Filtry i wyszukiwanie, zawsze widoczne (wzór: katalog Wytchnienie Studio) */}
       {inList?.length > 0 && (
@@ -160,6 +159,7 @@ export function LibraryPage({ saved = false }) {
           </div>
         </section>
       )}
+      </div>
 
 
       {!inList ? (
