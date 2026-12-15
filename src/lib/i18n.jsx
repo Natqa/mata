@@ -201,7 +201,7 @@ const DICT = {
   'library.empty': ['Brak filmów. Kliknij „Pobierz filmy ze wszystkich kanałów”.', 'No videos yet. Click “Fetch videos from all channels”.'],
 
   // Zapisane (dawniej Ulubione)
-  'fav.add': ['Zapisz', 'Save'],
+  'fav.add': ['Zapisz na później', 'Save for later'],
   'fav.remove': ['Usuń z zapisanych', 'Remove from saved'],
   'fav.on': ['Zapisano', 'Saved'],
   'fav.added': ['Zapisano', 'Saved'],
