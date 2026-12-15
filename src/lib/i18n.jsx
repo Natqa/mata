@@ -10,9 +10,9 @@ export const LANGS = ['pl', 'en']
 
 const DICT = {
   // nagłówek, stopka, wspólne
-  'nav.home': ['Dobierz', 'Find'],
+  'nav.home': ['Jak się czujesz?', 'How do you feel?'],
   'nav.history': ['Historia', 'History'],
-  'nav.library': ['Biblioteka', 'Library'],
+  'nav.library': ['Katalog', 'Catalog'],
   'nav.main': ['Główna', 'Main'],
   'logo.home': ['Mata — strona główna', 'Mata — home'],
   'theme.light': ['Włącz tryb jasny', 'Switch to light mode'],
@@ -75,10 +75,10 @@ const DICT = {
     'I sat at my desk all day. I want a proper stretch before bed.',
   ],
 
-  // Dobierz
+  // Jak się czujesz?
   'home.title': ['Jak się dziś czujesz?', 'How are you feeling today?'],
-  'home.lead': ['Opisz nastrój, energię i potrzeby. AI wybierze trening z mojej biblioteki.', 'Describe your mood, energy and needs. AI will pick a workout from my library.'],
-  'home.empty': ['Biblioteka filmów jest pusta.', 'The video library is empty.'],
+  'home.lead': ['Opisz nastrój, energię i potrzeby. AI wybierze trening z mojego katalogu.', 'Describe your mood, energy and needs. AI will pick a workout from my catalog.'],
+  'home.empty': ['Katalog filmów jest pusty.', 'The video catalog is empty.'],
   'home.emptyLink': ['Pobierz filmy z kanału', 'Fetch videos from the channels'],
   'home.emptyAfter': [', a potem wróć tutaj.', ', then come back here.'],
   'home.mood': ['Twój nastrój', 'Your mood'],
@@ -100,7 +100,7 @@ const DICT = {
   // Sesja
   'session.doneToast': ['Brawo! Trening zapisany jako zrobiony.', 'Well done! Workout marked as done.'],
   'session.undoneToast': ['Odznaczono.', 'Unmarked.'],
-  'session.gone': ['Film z tej sesji nie jest już w bibliotece.', 'The video from this session is no longer in the library.'],
+  'session.gone': ['Film z tej sesji nie jest już w katalogu.', 'The video from this session is no longer in the catalog.'],
   'session.done': ['Zrobione', 'Done'],
   'session.markDone': ['Oznacz jako zrobione', 'Mark as done'],
   'session.youtube': ['Otwórz na YouTube', 'Open on YouTube'],
@@ -133,15 +133,15 @@ const DICT = {
   'history.lead': ['Tu zobaczysz treningi, które AI dla Ciebie dobrało.', 'Workouts the AI picked for you will show up here.'],
   'history.none': ['Nie masz jeszcze żadnych treningów.', 'You don’t have any workouts yet.'],
   'history.first': ['Dobierz pierwszy', 'Find your first'],
-  'history.videoGone': ['Film usunięty z biblioteki', 'Video removed from the library'],
+  'history.videoGone': ['Film usunięty z katalogu', 'Video removed from the catalog'],
   'history.todo': ['Do zrobienia', 'To do'],
   'history.delete': ['Usuń z historii', 'Remove from history'],
 
-  // Biblioteka
+  // Katalog
   'library.count': ['{n} filmów z {c} kanałów. ', '{n} videos from {c} channels. '],
   'library.lead': ['AI wybiera trening tylko z tych filmów.', 'AI picks workouts only from these videos.'],
   'library.channels': ['Kanały na YouTube', 'YouTube channels'],
-  'library.channelsLead': ['Filmy z tych kanałów trafiają do biblioteki.', 'Videos from these channels go into the library.'],
+  'library.channelsLead': ['Filmy z tych kanałów trafiają do katalogu.', 'Videos from these channels go into the catalog.'],
   'library.addLabel': ['Link do innego kanału YouTube', 'Link to another YouTube channel'],
   'library.addPlaceholder': ['Dodaj inny kanał: https://www.youtube.com/@nazwa', 'Add another channel: https://www.youtube.com/@name'],
   'library.add': ['Dodaj kanał', 'Add channel'],
@@ -170,7 +170,7 @@ const DICT = {
   'library.found': ['Znaleziono: {n}', 'Found: {n}'],
   'library.clear': ['Wyczyść filtry', 'Clear filters'],
   'library.noMatch': ['Żaden film nie pasuje do tych filtrów.', 'No videos match these filters.'],
-  'library.emptyUser': ['Biblioteka jest jeszcze pusta. Zajrzyj później.', 'The library is still empty. Check back later.'],
+  'library.emptyUser': ['Katalog jest jeszcze pusty. Zajrzyj później.', 'The catalog is still empty. Check back later.'],
   'library.empty': ['Brak filmów. Kliknij „Pobierz filmy ze wszystkich kanałów”.', 'No videos yet. Click “Fetch videos from all channels”.'],
 
   // Ulubione

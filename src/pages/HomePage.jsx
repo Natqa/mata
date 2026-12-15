@@ -54,7 +54,7 @@ export function HomePage() {
         {emptyLibrary && (
           <p className="rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4 text-sm leading-5 text-[var(--uui-text-tertiary)]">
             {t('home.empty')}{' '}
-            <Link to="/biblioteka" className="font-semibold text-[var(--uui-text-secondary)] underline underline-offset-4">{t('home.emptyLink')}</Link>{t('home.emptyAfter')}
+            <Link to="/katalog" className="font-semibold text-[var(--uui-text-secondary)] underline underline-offset-4">{t('home.emptyLink')}</Link>{t('home.emptyAfter')}
           </p>
         )}
 

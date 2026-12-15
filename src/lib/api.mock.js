@@ -95,7 +95,7 @@ export async function recommend({ mood, maxMinutes }) {
   await delay(1200)
   const userId = currentUserId()
   const db = readDb()
-  if (!db.videos.length) throw new Error('Biblioteka jest pusta. Najpierw pobierz filmy z kanału.')
+  if (!db.videos.length) throw new Error('Katalog jest pusty. Najpierw pobierz filmy z kanału.')
 
   const fits = db.videos.filter((v) => !maxMinutes || v.duration_sec / 60 <= maxMinutes)
   const pool = fits.length ? fits : db.videos

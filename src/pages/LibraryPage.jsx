@@ -59,7 +59,7 @@ export function LibraryPage() {
   const [progress, setProgress] = useState(null) // np. "@oksa.pilatess (2/9)"
   const [extra, setExtra] = useState('')
   const [params] = useSearchParams()
-  // /biblioteka?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
+  // /katalog?lista=ulubione otwiera od razu listę ulubionych (link z powiadomienia)
   const [channelFilter, setChannelFilter] = useState(params.get('lista') === 'ulubione' ? 'favorites' : 'all')
   const favorites = useFavorites()
   const { t } = useT()

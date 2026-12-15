@@ -71,7 +71,8 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/s/:id" element={<SessionPage />} />
               <Route path="/historia" element={<HistoryPage />} />
-              <Route path="/biblioteka" element={<LibraryPage />} />
+              <Route path="/katalog" element={<LibraryPage />} />
+              <Route path="/biblioteka" element={<Navigate to="/katalog" replace />} />
               <Route path="/profil" element={<ProfilePage />} />
             </Route>
 
