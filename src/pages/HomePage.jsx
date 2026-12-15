@@ -111,9 +111,9 @@ export function HomePage() {
           </div>
         </form>
       </section>
-      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px; zaczyna się na wysokości tytułu (466×748) */}
+      {/* Zdjęcie lekko ocieplone, zaokrąglone 24 px; jak w Figmie: od pola „Twój nastrój” (102 px pod tytułem), 646 px wysokości, przycięte od góry (dół zdjęcia zostaje) */}
       <img src={photo} alt="" width={466} height={748}
-        className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:block" />
+        className="hidden aspect-[466/748] w-full rounded-3xl object-cover object-bottom lg:mt-[102px] lg:block lg:aspect-auto lg:h-[646px]" />
       </div>
       {busy && <BallOverlay label={t('home.busy')} />}
     </PageShell>
