@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
-import memoji from '@/assets/logo-memoji.png'
-import memojiWow from '@/assets/memoji-wow.png'
+import memojiSmile from '@/assets/memoji-smile.png'
 import { useUuiTheme } from '@/lib/uuiTheme'
 
 /**
- * PRÓBA: Memoji z logo wjeżdża na środek, zmienia minę na „:o” (Memoji z wybuchającą głową
- * od Nati, bez niebieskiego tła) i kręci się w kółko. Oba obrazki na tym samym piaskowym kole co logo.
+ * PRÓBA: uśmiechnięte Memoji Nati (bez zielonego tła, na piaskowym kole jak w logo)
+ * wjeżdża na środek i kręci się w kółko.
  */
 export function MemojiSpinner({ size = 120 }) {
   return (
     <div className="mata-memoji-in" style={{ width: size, height: size }}>
       <div className="mata-memoji-spin relative size-full overflow-hidden rounded-full bg-[#ead9c6]" aria-hidden>
-        <img src={memoji} alt="" className="absolute inset-0 size-full" draggable={false} />
-        <img src={memojiWow} alt="" className="mata-memoji-o absolute inset-0 size-full bg-[#ead9c6]" draggable={false} />
+        <img src={memojiSmile} alt="" className="absolute inset-0 size-full" draggable={false} />
       </div>
     </div>
   )
