@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
 import matPhoto from '@/assets/login-uui-mat-bw.jpg'
 import { GoogleIcon } from '@/components/GoogleIcon'
@@ -28,12 +29,15 @@ function initialTheme() {
 /**
  * Kopia logowania w stylu Untitled UI (Figma 74:37 / 74:71): białe tło (w trybie
  * ciemnym Gray 950), formularz po lewej, po prawej czarno-białe zdjęcie
- * z fakturą maty do jogi. mode: 'login' | 'signup'
+ * z fakturą maty do jogi.
+ * mode: 'login' | 'signup' | 'reset' (wysyłka linku do zmiany hasła) | 'newPassword' (link z maila)
  */
 export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverride, cardWidth = 'max-w-[360px]', bgClass = '', sideClass = '' }) {
-  const { signIn, signUp, signInWithGoogle } = useAuth()
+  const { user, loading, signIn, signUp, signInWithGoogle, resetPassword, updatePassword } = useAuth()
+  const navigate = useNavigate()
+  const withSocial = mode === 'login' || mode === 'signup'
   // adresy logowania i rejestracji tej wersji (główna wersja: /login i /signup)
-  const paths = routes ?? { login: `/login-uui${suffix}`, signup: `/signup-uui${suffix}` }
+  const paths = { reset: '/reset-hasla', ...(routes ?? { login: `/login-uui${suffix}`, signup: `/signup-uui${suffix}` }) }
   const [theme, setTheme] = useState(initialTheme)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,6 +59,19 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     setError(null)
     setNotice(null)
     setBusy(true)
+    if (mode === 'reset') {
+      const { error: authError } = await resetPassword(email.trim())
+      setBusy(false)
+      if (authError) return setError(authError.message)
+      return setNotice(t('auth.reset.sent'))
+    }
+    if (mode === 'newPassword') {
+      const { error: authError } = await updatePassword(password)
+      setBusy(false)
+      if (authError) return setError(authError.message)
+      toast.success(t('auth.newPassword.done'))
+      return navigate('/', { replace: true })
+    }
     const { data, error: authError } = mode === 'login' ? await signIn(email, password) : await signUp(email, password)
     setBusy(false)
     if (authError) return setError(authError.message)
@@ -114,7 +131,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
             {/* Jak w Figmie (Logowanie 265:2): nagłówek 62 px nad resztą, a Google, pola i przyciski co 24 px */}
             <div className="flex flex-col gap-6">
             {/* Najpierw Google, potem email (wzór logowania Untitled UI) */}
-            <div className="flex flex-col gap-6">
+            {withSocial && <div className="flex flex-col gap-6">
               <button type="button" disabled={busy} onClick={handleGoogle} className="uui-btn uui-btn-secondary" style={{ gap: 12 }}>
                 <GoogleIcon />
                 {copy.google}
@@ -124,16 +141,23 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                 <span className="text-sm text-[var(--uui-text-tertiary)]" aria-hidden>{t('auth.or')}</span>
                 <span className="h-px flex-1 bg-[var(--uui-border-secondary)]" />
               </div>
-            </div>
+            </div>}
+            {/* link z maila nie zadziałał (wygasł / użyty): brak sesji na /nowe-haslo */}
+            {mode === 'newPassword' && !loading && !user ? (
+              <div className="flex flex-col gap-4">
+                <p role="alert" className="rounded-lg border border-[var(--uui-border-secondary)] bg-[var(--uui-bg-secondary)] p-4 text-sm leading-5">{t('auth.newPassword.expired')}</p>
+                <Link to={paths.reset} replace className="uui-btn uui-btn-primary">{t('auth.newPassword.again')}</Link>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
               <div className="flex flex-col gap-5">
-                <div className="flex flex-col gap-1.5">
+                {mode !== 'newPassword' && <div className="flex flex-col gap-1.5">
                   <label htmlFor="email" className="text-sm font-medium text-[var(--uui-text-secondary)]">{t('auth.email')}</label>
                   <input id="email" type="email" required autoComplete="email" placeholder={t('auth.emailPlaceholder')}
                     className="uui-input" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="password" className="text-sm font-medium text-[var(--uui-text-secondary)]">{t('auth.password')}</label>
+                </div>}
+                {mode !== 'reset' && <div className="flex flex-col gap-1.5">
+                  <label htmlFor="password" className="text-sm font-medium text-[var(--uui-text-secondary)]">{t(mode === 'newPassword' ? 'auth.newPassword.label' : 'auth.password')}</label>
                   <div className="relative">
                     <input id="password" type={showPassword ? 'text' : 'password'} required minLength={6}
                       autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -146,8 +170,16 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                       {showPassword ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
                     </button>
                   </div>
-                  <p id="password-hint" className="text-sm text-[var(--uui-text-tertiary)]">{t('auth.passwordHint')}</p>
-                </div>
+                  {/* pod hasłem: podpowiedź po lewej, „Nie pamiętasz hasła?” po prawej (wzór Untitled UI) */}
+                  <div className="flex items-start justify-between gap-3">
+                    <p id="password-hint" className="text-sm text-[var(--uui-text-tertiary)]">{t('auth.passwordHint')}</p>
+                    {mode === 'login' && (
+                      <Link to={paths.reset} className="shrink-0 rounded-sm text-sm font-semibold text-[var(--uui-text-secondary)] underline-offset-4 outline-none hover:underline focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+                        {t('auth.forgot')}
+                      </Link>
+                    )}
+                  </div>
+                </div>}
               </div>
 
               {error && <p role="alert" className="text-sm text-[var(--uui-error)]">{error}</p>}
@@ -161,16 +193,17 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
                 <button type="submit" disabled={busy} className="uui-btn uui-btn-primary">
                   {busy ? copy.busy : copy.submit}
                 </button>
-                {isMockMode && (
+                {isMockMode && withSocial && (
                   <button type="button" disabled={busy} onClick={handleDemo} className="uui-btn uui-btn-secondary">
                     {t('auth.demo')}
                   </button>
                 )}
               </div>
             </form>
+            )}
 
             <p className="text-center text-sm text-[var(--uui-text-tertiary)]">
-              {copy.switchText}{' '}
+              {copy.switchText}{copy.switchText && ' '}
               <Link to={mode === 'login' ? paths.signup : paths.login} replace
                 className="rounded-sm font-semibold text-[var(--uui-text-secondary)] underline-offset-4 outline-none hover:underline focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
                 {copy.switchLink}

@@ -84,14 +84,23 @@ export const mockAuth = {
     return { data: { provider: 'google', url: null }, error: null }
   },
 
-  /** Jak supabase.auth.updateUser({ data }): dopisuje dane profilu (imię, nazwisko) do użytkownika. */
-  async updateUser({ data }) {
+  /** Jak supabase.auth.resetPasswordForEmail: w trybie mock nie ma maili, więc tylko udaje wysyłkę. */
+  async resetPasswordForEmail() {
+    await delay()
+    return { data: {}, error: null }
+  },
+
+  /** Jak supabase.auth.updateUser({ data } | { password }): dane profilu albo nowe hasło. */
+  async updateUser({ data, password }) {
     await delay()
     const session = readSession()
     if (!session) return authError('Wylogowano. Zaloguj się ponownie.')
+    if (password !== undefined && password.length < 6) return authError('Hasło musi mieć co najmniej 6 znaków.')
+    const passwordHash = password !== undefined ? await hashPassword(password) : null
     const user = updateDb((db) => {
       const u = db.users.find((x) => x.id === session.user.id)
-      u.user_metadata = { ...(u.user_metadata ?? {}), ...data }
+      if (data) u.user_metadata = { ...(u.user_metadata ?? {}), ...data }
+      if (passwordHash) u.password_hash = passwordHash
       return u
     })
     const next = sessionFor(user)

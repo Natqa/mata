@@ -30,6 +30,10 @@ export function AuthProvider({ children }) {
       signInWithGoogle: () =>
         auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } }),
       signOut: () => auth.signOut(),
+      // Reset hasła: Supabase wysyła maila z linkiem do /nowe-haslo (tam link loguje i można ustawić hasło).
+      resetPassword: (email) =>
+        auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/nowe-haslo` }),
+      updatePassword: (password) => auth.updateUser({ password }),
       // Dane profilu (imię, nazwisko) w user_metadata konta Supabase.
       updateProfile: (data) => auth.updateUser({ data }),
     }),
