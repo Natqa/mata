@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
 import matPhoto from '@/assets/login-uui-mat-bw.jpg'
 import { GoogleIcon } from '@/components/GoogleIcon'
+import { BallOverlay } from '@/components/FullPageSpinner'
 import { LogoMark } from '@/components/Logo'
 import { SiteFooter } from '@/components/SiteFooter'
 import { useAuth } from '@/context/AuthContext'
@@ -193,6 +194,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
           {dark && <div className="absolute inset-0 bg-[rgb(38_38_36/0.12)]" />}
         </div>
       )}
+      {busy && <BallOverlay label={copy.busy} />}
     </div>
   )
 }

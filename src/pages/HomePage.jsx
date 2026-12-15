@@ -1,8 +1,9 @@
-import { Loader2, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageShell } from '@/components/AppHeader'
+import { BallOverlay } from '@/components/FullPageSpinner'
 import { listVideos, recommend } from '@/lib/api'
 import { useT } from '@/lib/i18n'
 import photo from '@/assets/dobierz-cieple.jpg'
@@ -103,7 +104,7 @@ export function HomePage() {
 
           <div>
             <button type="submit" disabled={busy || !mood.trim() || emptyLibrary} className="uui-button uui-button-primary uui-button-lg">
-              {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />}
+              <Sparkles aria-hidden />
               {busy ? t('home.busy') : t('home.submit')}
             </button>
           </div>
@@ -113,6 +114,7 @@ export function HomePage() {
       <img src={photo} alt="" width={466} height={748}
         className="hidden aspect-[466/748] w-full rounded-3xl object-cover lg:block" />
       </div>
+      {busy && <BallOverlay label={t('home.busy')} />}
     </PageShell>
   )
 }

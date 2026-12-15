@@ -41,6 +41,21 @@ export function PilatesBall({ className = 'size-20' }) {
   )
 }
 
+/**
+ * Nakładka na cały ekran z toczącą się piłką i podpisem (np. „Logowanie…”, „AI dobiera trening…”).
+ * Wstawiana wewnątrz elementu z klasą .uui, więc bierze jego kolory (jasny/ciemny tryb).
+ */
+export function BallOverlay({ label }) {
+  return (
+    <div role="status" aria-live="polite"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-2 bg-[color-mix(in_srgb,var(--uui-bg)_90%,transparent)] backdrop-blur-sm">
+      <PilatesBall />
+      <div className="mata-ball-shadow" aria-hidden />
+      <p className="mt-4 text-base font-semibold text-[var(--uui-text-secondary)]">{label}</p>
+    </div>
+  )
+}
+
 /** Ekran ładowania: tocząca się piłka do pilatesu z miękkim cieniem na podłodze. */
 export function FullPageSpinner() {
   const [dark] = useUuiTheme()
