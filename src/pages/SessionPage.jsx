@@ -1,6 +1,6 @@
-import { Check, ExternalLink, RotateCcw, Sparkles } from 'lucide-react'
+import { ArrowLeft, Check, ExternalLink, RotateCcw, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageShell } from '@/components/AppHeader'
 import { FavoriteButton } from '@/components/FavoriteButton'
@@ -12,6 +12,22 @@ import { useFavorites } from '@/lib/favorites'
 import { dateLabel, isMockVideo, minutes, youtubeUrl } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+
+/** Strzałka „Wróć”: zamyka widok filmu i wraca tam, skąd przyszła osoba (albo na stronę główną). */
+function BackButton() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { t } = useT()
+  // location.key === 'default' znaczy, że to pierwsza strona w tej karcie (np. wejście z linku)
+  const goBack = () => (location.key === 'default' ? navigate('/') : navigate(-1))
+  return (
+    <button type="button" onClick={goBack}
+      className="-mb-4 inline-flex items-center gap-1.5 self-start rounded-md py-1 pr-2 pl-1 text-sm font-semibold text-[var(--uui-text-tertiary)] outline-none hover:text-[var(--uui-text-secondary)] focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">
+      <ArrowLeft className="size-5" aria-hidden />
+      {t('common.back')}
+    </button>
+  )
+}
 
 /** Wynik doboru: główny film, uzasadnienie AI i dwie alternatywy do przełączenia. */
 export function SessionPage() {
@@ -35,6 +51,7 @@ export function SessionPage() {
   if (error) {
     return (
       <PageShell>
+        <BackButton />
         <p className="text-sm text-[var(--uui-error)]">{error}</p>
       </PageShell>
     )
@@ -62,6 +79,7 @@ export function SessionPage() {
   if (!active) {
     return (
       <PageShell>
+        <BackButton />
         <p className="text-sm text-[var(--uui-text-tertiary)]">{t('session.gone')}</p>
       </PageShell>
     )
@@ -69,6 +87,7 @@ export function SessionPage() {
 
   return (
     <PageShell>
+      <BackButton />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <section className="flex min-w-0 flex-col gap-6">
           <VideoPlayer video={active.video} />

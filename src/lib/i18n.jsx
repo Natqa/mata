@@ -14,6 +14,7 @@ const DICT = {
   'nav.history': ['Historia', 'History'],
   'nav.library': ['Katalog', 'Catalog'],
   'nav.main': ['Główna', 'Main'],
+  'common.back': ['Wróć', 'Back'],
   'logo.home': ['Mata — strona główna', 'Mata — home'],
   'theme.light': ['Włącz tryb jasny', 'Switch to light mode'],
   'theme.dark': ['Włącz tryb ciemny', 'Switch to dark mode'],
