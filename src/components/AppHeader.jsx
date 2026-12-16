@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react'
+import { Moon, Sparkles, Sun } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { Logo } from '@/components/Logo'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -7,11 +7,12 @@ import { UserMenu } from '@/components/UserMenu'
 import { useT } from '@/lib/i18n'
 import { useUuiTheme } from '@/lib/uuiTheme'
 
+// ai: zakładki, w których działa AI, mają gwiazdkę (ta sama ikona co na przycisku „Wybierz trening”)
 const LINKS = [
-  { to: '/', label: 'nav.home', end: true },
+  { to: '/', label: 'nav.home', end: true, ai: true },
+  { to: '/wyzwanie', label: 'nav.challenge', ai: true },
   { to: '/katalog', label: 'nav.library' },
   { to: '/zapisane', label: 'nav.saved' },
-  { to: '/wyzwanie', label: 'nav.challenge' },
   { to: '/historia', label: 'nav.history' },
 ]
 
@@ -26,7 +27,8 @@ export function AppHeader({ dark, onToggleTheme }) {
           <Logo />
           <div className="flex items-center gap-1">
             {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item px-2.5 text-sm sm:px-3 sm:text-base">
+              <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item gap-1.5 px-2.5 text-sm sm:px-3 sm:text-base">
+                {l.ai && <Sparkles className="size-4 shrink-0" aria-label="AI" />}
                 {t(l.label)}
               </NavLink>
             ))}

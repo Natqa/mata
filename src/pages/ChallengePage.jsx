@@ -92,7 +92,6 @@ export function ChallengePage() {
   }
 
   async function handleEnd() {
-    if (!confirmEnd) return setConfirmEnd(true)
     try {
       await endChallenge(challenge)
       setChallenge(null)
@@ -185,11 +184,30 @@ export function ChallengePage() {
             {challenge.goal ? ` · ${challenge.goal}` : ''}
           </p>
         </div>
-        <button type="button" onClick={handleEnd} onBlur={() => setConfirmEnd(false)} className="uui-button uui-button-secondary">
-          <RotateCcw aria-hidden />
-          {t(confirmEnd ? 'challenge.endConfirm' : 'challenge.new')}
-        </button>
+        {!confirmEnd && (
+          <button type="button" onClick={() => setConfirmEnd(true)} className="uui-button uui-button-secondary">
+            <RotateCcw aria-hidden />
+            {t('challenge.new')}
+          </button>
+        )}
       </div>
+
+      {/* zamiast „zakończ”: spokojne pytanie z dwiema jasnymi odpowiedziami */}
+      {confirmEnd && (
+        <div className="uui-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5" role="alertdialog" aria-labelledby="new-ch-title">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span id="new-ch-title" className="text-base font-semibold text-[var(--uui-text-primary)]">{t('challenge.newTitle')}</span>
+            <span className="text-sm text-[var(--uui-text-tertiary)]">{t('challenge.newLead', { done: doneCount, total: training.length })}</span>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => setConfirmEnd(false)} className="uui-button uui-button-secondary">{t('challenge.keep')}</button>
+            <button type="button" onClick={handleEnd} className="uui-button uui-button-primary">
+              <Sparkles aria-hidden />
+              {t('challenge.startNew')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* postęp */}
       <div className="flex flex-col gap-2">
