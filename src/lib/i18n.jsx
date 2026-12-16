@@ -22,6 +22,7 @@ const DICT = {
   'nav.menu': ['Menu', 'Menu'],
   'title.session': ['Trening', 'Workout'],
   'title.login': ['Logowanie', 'Log in'],
+  'title.privacy': ['Polityka prywatności', 'Privacy policy'],
   'title.signup': ['Rejestracja', 'Sign up'],
   'challenge.openVideo': ['Otwórz na YouTube: {title}', 'Open on YouTube: {title}'],
   'common.back': ['Wróć', 'Back'],

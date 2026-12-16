@@ -14,6 +14,7 @@ const TITLES = [
   ['/signup', 'title.signup'],
   ['/reset-hasla', 'auth.reset.title'],
   ['/nowe-haslo', 'auth.newPassword.title'],
+  ['/prywatnosc', 'title.privacy'],
 ]
 
 export function PageTitle() {

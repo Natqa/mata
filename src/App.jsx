@@ -29,6 +29,7 @@ import { LibraryPage } from '@/pages/LibraryPage'
 import { SessionPage } from '@/pages/SessionPage'
 import { MemojiSpinnerDemo } from '@/components/MemojiSpinner'
 import { PageTitle } from '@/components/PageTitle'
+import { PrivacyPage } from '@/pages/PrivacyPage'
 
 const MAIN_ROUTES = { login: '/login', signup: '/signup' }
 
@@ -86,6 +87,7 @@ export default function App() {
             {/* Próba ekranu ładowania z Memoji, dostępna zawsze (bez logowania) */}
             {/* Link z maila do zmiany hasła loguje, więc ta strona jest poza PublicOnlyRoute */}
             <Route path="/nowe-haslo" element={<AuthCarouselPage mode="newPassword" warm routes={MAIN_ROUTES} />} />
+            <Route path="/prywatnosc" element={<PrivacyPage />} />
             <Route path="/proba-ladowania" element={<MemojiSpinnerDemo />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
