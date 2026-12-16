@@ -84,6 +84,7 @@ const DICT = {
   'authErr.notConfirmed': ['Najpierw potwierdź adres email: kliknij link w mailu od nas.', 'Confirm your email first: click the link in our email.'],
   'authErr.exists': ['Konto z tym adresem już istnieje. Zaloguj się albo zresetuj hasło.', 'An account with this email already exists. Log in or reset your password.'],
   'authErr.weak': ['Hasło jest za słabe. Użyj co najmniej 6 znaków.', 'The password is too weak. Use at least 6 characters.'],
+  'authErr.oauth': ['Nie udało się zalogować przez Google. Spróbuj jeszcze raz albo zaloguj się emailem.', 'Google sign-in failed. Try again or log in with email.'],
   'authErr.rate': ['Za dużo prób w krótkim czasie. Odczekaj chwilę i spróbuj ponownie.', 'Too many attempts. Wait a moment and try again.'],
   'authErr.email': ['Ten adres email wygląda na niepoprawny.', 'This email address doesn’t look right.'],
   'authErr.samePassword': ['Nowe hasło musi być inne niż poprzednie.', 'The new password must be different from the old one.'],

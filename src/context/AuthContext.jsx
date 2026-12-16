@@ -1,5 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { auth } from '@/lib/auth'
+import { tr } from '@/lib/i18n'
+
+// Gdy logowanie przez Google się nie uda, Supabase wraca z ?error=… (albo #error=…).
+// Bez tego osoba po cichu lądowała z powrotem na ekranie logowania.
+function readOAuthError() {
+  const params = new URLSearchParams(window.location.search + '&' + window.location.hash.slice(1))
+  if (!params.get('error') && !params.get('error_description')) return false
+  window.history.replaceState(null, '', window.location.pathname)
+  return true
+}
 
 const AuthContext = createContext(null)
 
@@ -8,6 +19,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (readOAuthError()) setTimeout(() => toast.error(tr('authErr.oauth')), 300)
     auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
