@@ -123,7 +123,7 @@ const DICT = {
   'home.upTo': ['do {n} min', 'up to {n} min'],
   'home.noLimit': ['bez limitu', 'no limit'],
   // Wyzwanie (plan na tydzień / miesiąc)
-  'challenge.lead': ['Wybierz tydzień albo miesiąc, a AI ułoży plan treningów z mojego katalogu.', 'Pick a week or a month and AI will plan workouts from my catalog.'],
+  'challenge.lead': ['Ustaw swoje preferencje, a AI ułoży plan treningów z mojego katalogu.', 'Set your preferences and AI will plan workouts from my catalog.'],
   'challenge.length': ['Na jak długo?', 'How long?'],
   'challenge.week': ['Tydzień', 'Week'],
   'challenge.month': ['Miesiąc', 'Month'],
