@@ -29,12 +29,12 @@ export function AppHeader({ dark, onToggleTheme }) {
           <Logo />
           <div className="flex items-center gap-1">
             {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item gap-1.5 px-2.5 text-sm sm:px-3 sm:text-base">
+              <NavLink key={l.to} to={l.to} end={l.end} className="uui-nav-item relative gap-1.5 px-2.5 text-sm sm:px-3 sm:text-base">
                 {l.ai && <Sparkles className="size-4 shrink-0" aria-label="AI" />}
                 {t(l.label)}
-                {/* kropka: dzisiejszy trening z wyzwania czeka na zrobienie */}
+                {/* kropka jak powiadomienie w prawym górnym rogu: dzisiejszy trening z wyzwania czeka */}
                 {l.dot && challengeTodo && (
-                  <span className="size-2 shrink-0 rounded-full bg-[var(--uui-favorite)]" role="img" aria-label={t('challenge.todoDot')} title={t('challenge.todoDot')} />
+                  <span className="absolute top-1 right-0.5 size-2 rounded-full bg-[var(--uui-favorite)] shadow-[0_0_0_2px_var(--uui-bg)]" role="img" aria-label={t('challenge.todoDot')} title={t('challenge.todoDot')} />
                 )}
               </NavLink>
             ))}
