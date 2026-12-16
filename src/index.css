@@ -588,16 +588,17 @@
 .uui {
   --uui-thumb: #f3f2ef;
   --uui-icon: #a6a39a;
-  --uui-success-bg: #ecfdf3;
-  --uui-success-border: #abefc6;
-  --uui-success-text: #067647;
+  /* „Zrobione”: szałwia jak piłka do pilatesu, zamiast jaskrawej zieleni Untitled UI */
+  --uui-success-bg: #eef1ea;
+  --uui-success-border: #c9d3bf;
+  --uui-success-text: #4f6146;
 }
 .uui.dark {
   --uui-thumb: #30302e;
   --uui-icon: #8a877f;
-  --uui-success-bg: #053321;
-  --uui-success-border: #085d3a;
-  --uui-success-text: #75e0a7;
+  --uui-success-bg: #2d332a;
+  --uui-success-border: #4a5843;
+  --uui-success-text: #b9c8ab;
 }
 @layer components {
   .uui-button {
