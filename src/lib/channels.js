@@ -10,12 +10,14 @@ export const DEFAULT_CHANNELS = [
   'https://www.youtube.com/@KasiaKilartreningi',
   'https://www.youtube.com/@dagmarasyprzak6076',
   'https://www.youtube.com/@FlowWithMira',
+  'https://www.youtube.com/@Sofabar',
 ]
 
 // Kanały, z których bierzemy tylko wybrane rodzaje treningów (klucz: @nazwa małymi literami).
 // AI dostaje to przy pobieraniu filmów; inne treningi z tego kanału pomija.
 const CHANNEL_ONLY = {
   '@olazelazo': 'pilates, joga, stretching',
+  '@sofabar': 'pilates, joga, stretching',
 }
 
 /** Rodzaje treningów, które bierzemy z kanału, albo undefined (wszystkie treningi). */
