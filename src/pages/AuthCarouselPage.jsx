@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Pause, Play, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import kociGrzbiet from '@/assets/login-uui-ethereal-koci-grzbiet.jpg'
 import otwieranieBioder from '@/assets/login-uui-ethereal-otwieranie-bioder.jpg'
 import wygiecie from '@/assets/login-uui-ethereal-wygiecie.jpg'
@@ -116,14 +116,13 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false) // fokus w karuzeli
   const [hovered, setHovered] = useState(false) // myszka nad zdjęciem
-  const [stopped, setStopped] = useState(false) // przycisk pauzy (WCAG 2.2.2)
   const { t, lang } = useT()
 
   useEffect(() => {
-    if (reducedMotion() || paused || hovered || stopped) return
+    if (reducedMotion() || paused || hovered) return
     const id = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL)
     return () => clearTimeout(id)
-  }, [index, paused, hovered, stopped])
+  }, [index, paused, hovered])
 
   return (
     <section aria-roledescription={lang === 'pl' ? 'karuzela' : 'carousel'} aria-label={lang === 'pl' ? 'Przykłady treningów' : 'Workout examples'}
@@ -139,12 +138,7 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
 
         <AiMessage text={t(SLIDES[index].prompt)} />
 
-        {/* WCAG 2.2.2: przykłady zmieniają się same, więc można je zatrzymać */}
-        <button type="button" onClick={() => setStopped((v) => !v)} aria-pressed={stopped}
-          aria-label={t(stopped ? 'auth.play' : 'auth.pause')} title={t(stopped ? 'auth.play' : 'auth.pause')}
-          className="absolute top-4 right-4 grid size-9 place-items-center rounded-full border border-white/40 bg-[rgb(16_24_40/0.3)] text-white backdrop-blur-md outline-none transition-colors hover:bg-[rgb(16_24_40/0.45)] focus-visible:shadow-[0_0_0_2px_#fff,0_0_0_4px_rgb(16_24_40)]">
-          {stopped ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
-        </button>
+        {/* bez przycisku pauzy (decyzja Nati): karuzela staje po najechaniu myszką, przy fokusie i przy „ogranicz ruch” */}
 
         {/* Półka na kropki: wycięcie w prawym dolnym rogu w kolorze tła strony */}
         <div aria-hidden className="uui-tray absolute right-0 bottom-0 h-12 w-28 rounded-tl-[20px] bg-[var(--uui-bg)]" />
