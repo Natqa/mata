@@ -24,6 +24,7 @@ const WHITE = {
 }
 import { HistoryPage } from '@/pages/HistoryPage'
 import { HomePage } from '@/pages/HomePage'
+import { ChallengePage } from '@/pages/ChallengePage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { SessionPage } from '@/pages/SessionPage'
 import { MemojiSpinnerDemo } from '@/components/MemojiSpinner'
@@ -72,6 +73,7 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/s/:id" element={<SessionPage />} />
+              <Route path="/wyzwanie" element={<ChallengePage />} />
               <Route path="/historia" element={<HistoryPage />} />
               <Route path="/katalog" element={<LibraryPage />} />
               <Route path="/zapisane" element={<LibraryPage saved />} />

@@ -11,6 +11,7 @@ const LINKS = [
   { to: '/', label: 'nav.home', end: true },
   { to: '/katalog', label: 'nav.library' },
   { to: '/zapisane', label: 'nav.saved' },
+  { to: '/wyzwanie', label: 'nav.challenge' },
   { to: '/historia', label: 'nav.history' },
 ]
 

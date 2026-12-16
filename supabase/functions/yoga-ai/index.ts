@@ -18,6 +18,17 @@
 //     i dwa zapasowe. Wynik zapisuje się w tabeli sessions jako zalogowana osoba.
 //     → { session }
 //
+//   action: "plan-challenge"  { lengthDays: 7|30, daysPerWeek: 3–7, maxMinutes?, goal?, lang? }
+//     AI układa wyzwanie (tydzień albo miesiąc) z filmów w bibliotece i dba o różnorodność:
+//     każdy dzień ma partię ciała (focus), ta sama partia nie wypada dwa dni z rzędu,
+//     mieszają się joga / pilates / stretching, a intensywne dni przeplatają się z łagodnymi.
+//     Dni odpoczynku dopełniają tydzień do 7. Zapis w tabeli challenges (migracja 007).
+//     → { challenge }
+//
+//   action: "swap-challenge-day"  { challengeId, day, lang? }
+//     AI podmienia trening jednego dnia na inny, z inną partią ciała niż dni obok.
+//     → { challenge }
+//
 // Sekrety (Edge Functions → Secrets):
 //   YOUTUBE_API_KEY  wymagany dla sync-videos
 //   OPENAI_API_KEY   wymagany dla recommend i sync-videos (filtr „tylko ćwiczenia”)
@@ -482,6 +493,167 @@ ${list}`
   return { session }
 }
 
+// ============================================================== wyzwania ==
+
+// Partie ciała, z których AI wybiera „focus” dnia (ten sam zestaw zna aplikacja).
+const FOCUSES = ['plecy', 'kark i ramiona', 'brzuch i core', 'biodra', 'nogi i pośladki', 'ramiona i klatka', 'całe ciało', 'rozciąganie', 'relaks i oddech']
+
+const CHALLENGE_INSTRUCTIONS = `Jesteś trenerką jogi, pilatesu i stretchingu. Układasz WYZWANIE (plan na kolejne dni)
+z filmów z listy. Dostajesz liczbę dni, ile dni w tygodniu ta osoba ćwiczy, limit minut i jej cel.
+
+Zasady różnorodności (najważniejsze):
+- Każdy dzień treningowy ma „focus”: dokładnie jedną partię ciała z listy: ${FOCUSES.join(', ')}.
+  Focus oceń z tytułu i opisu filmu, nie zgaduj na ślepo.
+- Ten sam focus nie może wypaść w dwa kolejne dni treningowe.
+- W każdym tygodniu użyj co najmniej 4 różnych focusów (przy 3 dniach treningowych: 3 różnych).
+- Mieszaj rodzaje: joga, pilates, stretching. Nie dawaj tego samego rodzaju trzy razy z rzędu.
+- Przeplataj intensywność: po dniu z intensywnością 3–4 daj dzień łagodniejszy (1–2).
+- Ten sam film nie może się powtórzyć w ciągu 7 dni. W miesiącu powtórz film najwyżej raz.
+- Mieszaj prowadzące (kanały), jeśli to możliwe.
+- Uwzględnij cel tej osoby: częściej wybieraj pasujące focusy, ale nie kosztem różnorodności.
+
+Zasady planu:
+- Zwróć dokładnie tyle dni, ile podano. Dzień 1 = pierwszy dzień wyzwania.
+- W każdym tygodniu (dni 1–7, 8–14, …) dokładnie tyle dni treningowych, ile podano; pozostałe to odpoczynek (rest: true, video_id: "", focus: "odpoczynek").
+- Odpoczynek rozkładaj równo, nie zbijaj wszystkich dni treningowych na początku tygodnia.
+- Nie przekraczaj limitu minut (chyba że nic nie pasuje).
+- Wybieraj tylko id z listy. Nie wymyślaj filmów.
+- reason: 1 krótkie zdanie w języku podanym w polu „Język”, w drugiej osobie, co ten dzień robi dla ciała. Przy odpoczynku krótka zachęta do regeneracji. Bez markdown.
+- Oceny i ulubione tej osoby traktuj jak przy pojedynczym polecaniu: lubiane style częściej, nisko ocenione rzadziej.
+Gdy możesz, unikaj form zależnych od płci.`
+
+const CHALLENGE_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['days'],
+  properties: {
+    days: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['day', 'rest', 'video_id', 'focus', 'reason'],
+        properties: {
+          day: { type: 'integer' },
+          rest: { type: 'boolean' },
+          video_id: { type: 'string' },
+          focus: { type: 'string' },
+          reason: { type: 'string' },
+        },
+      },
+    },
+  },
+}
+
+const SWAP_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['video_id', 'focus', 'reason'],
+  properties: { video_id: { type: 'string' }, focus: { type: 'string' }, reason: { type: 'string' } },
+}
+
+type ChallengeDay = { day: number; rest: boolean; video_id: string | null; focus: string; reason: string; done_at: string | null }
+
+/** Filmy z biblioteki jako tekst do promptu (z limitem minut). */
+async function videoListForPrompt(supabase: SupabaseClient, maxMinutes: number | null) {
+  const { data: all, error } = await supabase
+    .from('videos')
+    .select('id, title, description, duration_sec, channel_title, intensity, category')
+    .order('published_at', { ascending: false })
+    .limit(MAX_VIDEOS * 5)
+  if (error) throw new HttpError(500, error.message)
+  if (!all?.length) throw new HttpError(409, 'Biblioteka jest pusta. Najpierw pobierz filmy z kanałów.')
+  const fitting = maxMinutes ? all.filter((v) => (v.duration_sec ?? 0) <= (maxMinutes + 2) * 60) : all
+  const videos = (fitting.length >= 10 ? fitting : all).slice(0, PROMPT_VIDEOS)
+  const list = videos
+    .map((v) => {
+      const min = Math.round((v.duration_sec ?? 0) / 60)
+      const desc = cut((v.description ?? '').replace(/\s+/g, ' '), 140)
+      return `${v.id} | ${min} min | ${v.category ?? '?'} | ${v.intensity ? `intensywność ${v.intensity}/4` : 'intensywność ?'} | ${v.channel_title} | ${v.title} | ${desc}`
+    })
+    .join('\n')
+  return { all, videos, list }
+}
+
+async function planChallenge(body: Record<string, unknown>, supabase: SupabaseClient) {
+  const lengthDays = Number(body.lengthDays) === 30 ? 30 : 7
+  const daysPerWeek = Math.min(7, Math.max(3, Math.round(Number(body.daysPerWeek) || 5)))
+  const maxMinutes = Number(body.maxMinutes) > 0 ? Math.round(Number(body.maxMinutes)) : null
+  const goal = cut(String(body.goal ?? '').trim(), 500)
+  const lang = body.lang === 'en' ? 'en' : 'pl'
+
+  const { all, videos, list } = await videoListForPrompt(supabase, maxMinutes)
+  const ratings = await ratingHistory(supabase, all)
+  const favorites = await favoriteList(supabase, all)
+
+  const input = `Język: ${lang === 'en' ? 'angielski (English)' : 'polski'}
+Liczba dni wyzwania: ${lengthDays}
+Dni treningowe w tygodniu: ${daysPerWeek}
+Limit czasu na trening: ${maxMinutes ? `${maxMinutes} min` : 'brak'}
+Cel tej osoby: ${goal || 'ogólna forma, różnorodnie'}
+
+Oceny poprzednich treningów (1–5):
+${ratings || 'brak ocen'}
+
+Ulubione filmy:
+${favorites || 'brak ulubionych'}
+
+Filmy (id | długość | rodzaj | intensywność 1–4 | kanał | tytuł | opis):
+${list}`
+
+  const result = await openaiJson(input, CHALLENGE_INSTRUCTIONS, CHALLENGE_SCHEMA, 'challenge')
+  const known = new Set(videos.map((v) => v.id))
+  const days: ChallengeDay[] = []
+  for (let i = 1; i <= lengthDays; i++) {
+    const d = (result.days ?? []).find((x: { day: number }) => x.day === i)
+    const ok = d && !d.rest && known.has(d.video_id)
+    days.push(ok
+      ? { day: i, rest: false, video_id: d.video_id, focus: cut(d.focus, 40), reason: cut(d.reason, 300), done_at: null }
+      : { day: i, rest: true, video_id: null, focus: 'odpoczynek', reason: cut(d?.reason ?? '', 300), done_at: null })
+  }
+  if (!days.some((d) => !d.rest)) throw new HttpError(502, 'AI nie ułożyło planu. Spróbuj jeszcze raz.')
+
+  const { data: challenge, error } = await supabase
+    .from('challenges')
+    .insert({ length_days: lengthDays, days_per_week: daysPerWeek, max_minutes: maxMinutes, goal: goal || null, days, model: OPENAI_MODEL() })
+    .select()
+    .single()
+  if (error) throw new HttpError(500, error.message.includes('challenges') ? 'Wyzwania nie są jeszcze włączone w Supabase (migracja 007).' : error.message)
+  return { challenge }
+}
+
+async function swapChallengeDay(body: Record<string, unknown>, supabase: SupabaseClient) {
+  const id = String(body.challengeId ?? '')
+  const dayNo = Number(body.day)
+  const lang = body.lang === 'en' ? 'en' : 'pl'
+  const { data: ch, error } = await supabase.from('challenges').select('*').eq('id', id).single()
+  if (error || !ch) throw new HttpError(404, 'Nie znaleziono wyzwania.')
+  const days = ch.days as ChallengeDay[]
+  const target = days.find((d) => d.day === dayNo)
+  if (!target || target.rest) throw new HttpError(400, 'Ten dzień to odpoczynek.')
+
+  const { videos, list } = await videoListForPrompt(supabase, ch.max_minutes)
+  const near = days.filter((d) => Math.abs(d.day - dayNo) <= 3 && d.day !== dayNo && !d.rest)
+  const used = days.filter((d) => d.video_id).map((d) => d.video_id)
+  const input = `Język: ${lang === 'en' ? 'angielski (English)' : 'polski'}
+Wymień trening dnia ${dayNo} wyzwania na INNY film.
+Obecny film tego dnia (nie wybieraj go): ${target.video_id}, focus: ${target.focus}
+Dni obok (focus nie może być taki sam jak w dniu bezpośrednio przed i po):
+${near.map((d) => `- dzień ${d.day}: ${d.focus}`).join('\n') || 'brak'}
+Filmy już użyte w wyzwaniu (unikaj): ${used.join(', ')}
+Limit czasu: ${ch.max_minutes ? `${ch.max_minutes} min` : 'brak'}
+Cel tej osoby: ${ch.goal || 'ogólna forma, różnorodnie'}
+
+Filmy (id | długość | rodzaj | intensywność 1–4 | kanał | tytuł | opis):
+${list}`
+  const pick = await openaiJson(input, CHALLENGE_INSTRUCTIONS, SWAP_SCHEMA, 'swap')
+  if (!videos.some((v) => v.id === pick.video_id) || pick.video_id === target.video_id) throw new HttpError(502, 'AI nie znalazło zamiennika. Spróbuj jeszcze raz.')
+  const next = days.map((d) => (d.day === dayNo ? { ...d, video_id: pick.video_id, focus: cut(pick.focus, 40), reason: cut(pick.reason, 300), done_at: null } : d))
+  const { data: challenge, error: upErr } = await supabase.from('challenges').update({ days: next }).eq('id', id).select().single()
+  if (upErr) throw new HttpError(500, upErr.message)
+  return { challenge }
+}
+
 // ================================================================== router ==
 
 Deno.serve(async (req) => {
@@ -498,6 +670,10 @@ Deno.serve(async (req) => {
         return json(await syncVideos(body))
       case 'recommend':
         return json(await recommend(body, supabase))
+      case 'plan-challenge':
+        return json(await planChallenge(body, supabase))
+      case 'swap-challenge-day':
+        return json(await swapChallengeDay(body, supabase))
       default:
         throw new HttpError(400, `Nieznana akcja: ${body.action}`)
     }

@@ -106,3 +106,46 @@ export async function setFavorite(videoId, on) {
     check(await supabase.from('favorites').delete().eq('video_id', videoId))
   }
 }
+
+// ---------------------------------------------------------------- wyzwania --
+// Tabela challenges (migracja 007_challenges.sql). Plan układa AI w funkcji yoga-ai.
+
+async function attachChallengeVideos(ch) {
+  if (!ch) return null
+  const ids = [...new Set(ch.days.map((d) => d.video_id).filter(Boolean))]
+  const videos = ids.length ? check(await supabase.from('videos').select('*').in('id', ids)) : []
+  const byId = new Map(videos.map((v) => [v.id, v]))
+  return { ...ch, days: ch.days.map((d) => ({ ...d, video: d.video_id ? byId.get(d.video_id) ?? null : null })) }
+}
+
+const plainDays = (days) => days.map(({ video, ...d }) => d) // eslint-disable-line no-unused-vars
+
+export async function getChallenge() {
+  const { data, error } = await supabase.from('challenges').select('*').is('ended_at', null).order('created_at', { ascending: false }).limit(1)
+  if (error) {
+    // brak tabeli (migracja 007 nieuruchomiona) → po prostu brak wyzwania
+    if (/challenges/.test(error.message)) return null
+    throw new Error(error.message)
+  }
+  return attachChallengeVideos(data?.[0] ?? null)
+}
+
+export async function createChallenge({ lengthDays, daysPerWeek, maxMinutes, goal, lang }) {
+  const { challenge } = await invoke('plan-challenge', { lengthDays, daysPerWeek, maxMinutes, goal, lang })
+  return attachChallengeVideos(challenge)
+}
+
+export async function swapChallengeDay(challenge, day, lang) {
+  const { challenge: next } = await invoke('swap-challenge-day', { challengeId: challenge.id, day, lang })
+  return attachChallengeVideos(next)
+}
+
+export async function setChallengeDayDone(challenge, day, done) {
+  const days = plainDays(challenge.days).map((d) => (d.day === day ? { ...d, done_at: done ? new Date().toISOString() : null } : d))
+  const row = check(await supabase.from('challenges').update({ days }).eq('id', challenge.id).select().single())
+  return attachChallengeVideos(row)
+}
+
+export async function endChallenge(challenge) {
+  check(await supabase.from('challenges').update({ ended_at: new Date().toISOString() }).eq('id', challenge.id))
+}

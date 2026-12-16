@@ -17,4 +17,9 @@ export const {
   recommend,
   listFavoriteIds,
   setFavorite,
+  getChallenge,
+  createChallenge,
+  swapChallengeDay,
+  setChallengeDayDone,
+  endChallenge,
 } = api

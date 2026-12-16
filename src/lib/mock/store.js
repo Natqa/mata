@@ -9,7 +9,7 @@ export const DEMO_PASSWORD = 'demo1234'
 export const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms))
 
 function emptyDb() {
-  return { users: [], videos: [], sessions: [], favorites: [] }
+  return { users: [], videos: [], sessions: [], favorites: [], challenges: [] }
 }
 
 export function readDb() {
