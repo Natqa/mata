@@ -12,6 +12,7 @@ import { DEMO_EMAIL, DEMO_PASSWORD, ensureDemoUser } from '@/lib/mock/store'
 import { isMockMode } from '@/lib/supabase'
 import { LanguageToggle } from '@/components/LanguageToggle'
 import { useT } from '@/lib/i18n'
+import { authMessage } from '@/lib/authErrors'
 
 // Teksty to klucze słownika (lib/i18n.jsx): auth.login.title, auth.signup.submit itd.
 const COPY_FIELDS = ['title', 'lead', 'submit', 'busy', 'google', 'switchText', 'switchLink']
@@ -62,19 +63,19 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     if (mode === 'reset') {
       const { error: authError } = await resetPassword(email.trim())
       setBusy(false)
-      if (authError) return setError(authError.message)
+      if (authError) return setError(authMessage(authError))
       return setNotice(t('auth.reset.sent'))
     }
     if (mode === 'newPassword') {
       const { error: authError } = await updatePassword(password)
       setBusy(false)
-      if (authError) return setError(authError.message)
+      if (authError) return setError(authMessage(authError))
       toast.success(t('auth.newPassword.done'))
       return navigate('/', { replace: true })
     }
     const { data, error: authError } = mode === 'login' ? await signIn(email, password) : await signUp(email, password)
     setBusy(false)
-    if (authError) return setError(authError.message)
+    if (authError) return setError(authMessage(authError))
     if (mode === 'signup' && !data.session) {
       setNotice(t('auth.confirmEmail'))
     }
@@ -89,7 +90,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
       setBusy(false)
       setError(authError.message.includes('provider is not enabled')
         ? t('auth.googleOff')
-        : authError.message)
+        : authMessage(authError))
     }
   }
 
@@ -98,7 +99,7 @@ export function AuthUntitledPage({ mode, suffix = '', routes, panel, copyOverrid
     setBusy(true)
     await ensureDemoUser()
     const { error: authError } = await signIn(DEMO_EMAIL, DEMO_PASSWORD)
-    if (authError) setError(authError.message)
+    if (authError) setError(authMessage(authError))
     setBusy(false)
   }
 

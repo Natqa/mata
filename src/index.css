@@ -327,11 +327,12 @@
   --uui-text-primary: #262624;
   --uui-text-secondary: #3d3c38;
   --uui-text-tertiary: #65635c;
-  --uui-placeholder: #87857d;
+  --uui-placeholder: #6f6d66; /* WCAG: 5,0:1 na tle */
+  --uui-field-border: #8a877f; /* WCAG 1.4.11: ramki pól 3,4:1 na tle */
   --uui-btn: #262624;
   --uui-btn-hover: #30302e;
   --uui-btn-text: #fbfaf8;
-  --uui-ring: #ebe9e5;
+  --uui-ring: #7c7a72; /* WCAG 2.4.7: widoczny fokus 4,1:1 */
   --uui-error: #d92d20;
   --uui-favorite: #e31b54; /* Untitled UI Rose 600 — serce ulubionych */
   --uui-dot: #b97a4a; /* karmel jak skórzane fotele na zdjęciach — kropka „trening do zrobienia” */
@@ -349,11 +350,12 @@
   --uui-text-primary: #faf9f5;
   --uui-text-secondary: #dcd9d0;
   --uui-text-tertiary: #a6a39a;
-  --uui-placeholder: #8a877f;
+  --uui-placeholder: #9a978e; /* WCAG: 5,2:1 */
+  --uui-field-border: #7d7a73; /* WCAG 1.4.11: 3,5:1 */
   --uui-btn: #faf9f5;
   --uui-btn-hover: #ffffff;
   --uui-btn-text: #262624;
-  --uui-ring: #3a3936;
+  --uui-ring: #9a978e; /* WCAG 2.4.7: 5,2:1 */
   --uui-error: #f97066;
   --uui-favorite: #fd6f8e; /* Rose 400 */
   --uui-dot: #d9a273; /* jaśniejszy karmel na ciemnym tle */
@@ -367,7 +369,7 @@
   height: 44px;
   width: 100%;
   border-radius: 8px;
-  border: 1px solid var(--uui-border);
+  border: 1px solid var(--uui-field-border);
   background: var(--uui-bg);
   padding: 10px 14px;
   font-size: 16px;
@@ -379,8 +381,8 @@
 }
 .uui-input::placeholder { color: var(--uui-placeholder); }
 .uui-input:focus-visible {
-  border-color: var(--uui-text-tertiary);
-  box-shadow: var(--uui-shadow-xs), 0 0 0 4px var(--uui-ring);
+  border-color: var(--uui-text-secondary);
+  box-shadow: var(--uui-shadow-xs), 0 0 0 2px var(--uui-bg), 0 0 0 4px var(--uui-ring);
 }
 .uui-btn {
   display: inline-flex;
@@ -398,7 +400,7 @@
   outline: none;
   transition: background-color 0.15s, box-shadow 0.15s;
 }
-.uui-btn:focus-visible { box-shadow: var(--uui-shadow-xs), 0 0 0 4px var(--uui-ring); }
+.uui-btn:focus-visible { box-shadow: var(--uui-shadow-xs), 0 0 0 2px var(--uui-bg), 0 0 0 4px var(--uui-ring); }
 .uui-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .uui-btn-primary { background: var(--uui-btn); color: var(--uui-btn-text); border: 1px solid var(--uui-btn); }
 .uui-btn-primary:hover:not(:disabled) { background: var(--uui-btn-hover); }
@@ -587,7 +589,7 @@
 /* ===== Ekrany po zalogowaniu w stylu Untitled UI (te same tokeny co logowanie .uui) ===== */
 .uui {
   --uui-thumb: #f3f2ef;
-  --uui-icon: #a6a39a;
+  --uui-icon: #807d75; /* WCAG 1.4.11: 3,9:1 */
   /* „Zrobione”: szałwia jak piłka do pilatesu, zamiast jaskrawej zieleni Untitled UI */
   --uui-success-bg: #eef1ea;
   --uui-success-border: #c9d3bf;
@@ -620,7 +622,7 @@
     transition: background-color 0.15s, box-shadow 0.15s, color 0.15s;
   }
   .uui-button svg { width: 20px; height: 20px; flex-shrink: 0; }
-  .uui-button:focus-visible { box-shadow: var(--uui-shadow-xs), 0 0 0 4px var(--uui-ring); }
+  .uui-button:focus-visible { box-shadow: var(--uui-shadow-xs), 0 0 0 2px var(--uui-bg), 0 0 0 4px var(--uui-ring); }
   .uui-button:disabled { opacity: 0.6; cursor: not-allowed; }
   .uui-button-primary { background: var(--uui-btn); color: var(--uui-btn-text); border-color: var(--uui-btn); }
   .uui-button-primary:hover:not(:disabled) { background: var(--uui-btn-hover); }
@@ -647,7 +649,7 @@
   .uui-textarea {
     width: 100%;
     border-radius: 8px;
-    border: 1px solid var(--uui-border);
+    border: 1px solid var(--uui-field-border);
     background: var(--uui-bg);
     padding: 12px 14px;
     font-size: 16px;
@@ -659,7 +661,7 @@
     transition: border-color 0.15s, box-shadow 0.15s;
   }
   .uui-textarea::placeholder { color: var(--uui-placeholder); }
-  .uui-textarea:focus-visible { border-color: var(--uui-text-tertiary); box-shadow: var(--uui-shadow-xs), 0 0 0 4px var(--uui-ring); }
+  .uui-textarea:focus-visible { border-color: var(--uui-text-secondary); box-shadow: var(--uui-shadow-xs), 0 0 0 2px var(--uui-bg), 0 0 0 4px var(--uui-ring); }
   .uui-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--uui-text-secondary); }
   .uui-badge {
     display: inline-flex;
@@ -735,3 +737,6 @@
   .mata-memoji-in { animation-duration: 0.01s; }
   .mata-memoji-spin { animation-duration: 6s; }
 }
+
+/* WCAG 2.4.11: element z fokusem nie chowa się pod przyklejonym nagłówkiem (72 px) */
+html { scroll-padding-top: 96px; }

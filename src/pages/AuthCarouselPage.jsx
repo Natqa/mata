@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Pause, Play, Sparkles } from 'lucide-react'
 import kociGrzbiet from '@/assets/login-uui-ethereal-koci-grzbiet.jpg'
 import otwieranieBioder from '@/assets/login-uui-ethereal-otwieranie-bioder.jpg'
 import wygiecie from '@/assets/login-uui-ethereal-wygiecie.jpg'
@@ -114,19 +114,22 @@ function AiMessage({ text }) {
 
 function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
   const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(false) // fokus w karuzeli
+  const [hovered, setHovered] = useState(false) // myszka nad zdjęciem
+  const [stopped, setStopped] = useState(false) // przycisk pauzy (WCAG 2.2.2)
   const { t, lang } = useT()
 
   useEffect(() => {
-    if (reducedMotion() || paused) return
+    if (reducedMotion() || paused || hovered || stopped) return
     const id = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), INTERVAL)
     return () => clearTimeout(id)
-  }, [index, paused])
+  }, [index, paused, hovered, stopped])
 
   return (
     <section aria-roledescription={lang === 'pl' ? 'karuzela' : 'carousel'} aria-label={lang === 'pl' ? 'Przykłady treningów' : 'Workout examples'}
       className={`uui-carousel relative hidden ${widthClass} lg:block`}
-      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div className="absolute inset-0 overflow-hidden rounded-[24px] bg-[#d9d2cf]">
         {SLIDES.map((s, i) => (
           <img key={i} src={warm ? WARM_PHOTOS[i] : s.photo} alt="" aria-hidden
@@ -135,6 +138,13 @@ function CarouselPanel({ dark, warm, widthClass = 'w-1/2' }) {
         {dark && <div aria-hidden className="absolute inset-0 bg-[rgb(38_38_36/0.12)]" />}
 
         <AiMessage text={t(SLIDES[index].prompt)} />
+
+        {/* WCAG 2.2.2: przykłady zmieniają się same, więc można je zatrzymać */}
+        <button type="button" onClick={() => setStopped((v) => !v)} aria-pressed={stopped}
+          aria-label={t(stopped ? 'auth.play' : 'auth.pause')} title={t(stopped ? 'auth.play' : 'auth.pause')}
+          className="absolute top-4 right-4 grid size-9 place-items-center rounded-full border border-white/40 bg-[rgb(16_24_40/0.3)] text-white backdrop-blur-md outline-none transition-colors hover:bg-[rgb(16_24_40/0.45)] focus-visible:shadow-[0_0_0_2px_#fff,0_0_0_4px_rgb(16_24_40)]">
+          {stopped ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+        </button>
 
         {/* Półka na kropki: wycięcie w prawym dolnym rogu w kolorze tła strony */}
         <div aria-hidden className="uui-tray absolute right-0 bottom-0 h-12 w-28 rounded-tl-[20px] bg-[var(--uui-bg)]" />

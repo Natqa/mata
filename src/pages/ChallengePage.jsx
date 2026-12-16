@@ -1,9 +1,10 @@
 import { BedDouble, Check, Loader2, RefreshCw, RotateCcw, Sparkles } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { PageHeader, PageShell } from '@/components/AppHeader'
 import { BallOverlay } from '@/components/FullPageSpinner'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Segmented } from '@/components/Segmented'
 import { VideoThumb } from '@/components/Video'
 import { createChallenge, endChallenge, getChallenge, setChallengeDayDone, swapChallengeDay } from '@/lib/api'
 import { challengeDate, todayIndex } from '@/lib/challenge'
@@ -24,26 +25,6 @@ const FOCUS_EN = {
   rozciąganie: 'Stretching', 'relaks i oddech': 'Relax & breath', odpoczynek: 'Rest',
 }
 
-/** Przyciski w jednym rzędzie (jak „Ile masz czasu?” na stronie głównej). */
-function Segmented({ label, id, options, value, onChange, render }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span id={id} className="uui-label">{label}</span>
-      <div className="inline-flex w-fit overflow-hidden rounded-lg border border-[var(--uui-border)] shadow-[var(--uui-shadow-xs)]" role="radiogroup" aria-labelledby={id}>
-        {options.map((option, i) => {
-          const on = value === option
-          return (
-            <button key={option} type="button" role="radio" aria-checked={on} onClick={() => onChange(option)}
-              className={`h-10 px-4 text-sm font-semibold outline-none transition-colors focus-visible:z-10 focus-visible:shadow-[inset_0_0_0_2px_var(--uui-border)] ${i ? 'border-l border-[var(--uui-border)]' : ''} ${on ? 'bg-[var(--uui-bg-secondary)] text-[var(--uui-text-primary)]' : 'bg-[var(--uui-bg)] text-[var(--uui-text-secondary)] hover:bg-[var(--uui-bg-secondary)]'}`}>
-              {render(option)}
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 /** Wyzwanie: AI układa plan na tydzień albo miesiąc z różnymi partiami ciała każdego dnia. */
 export function ChallengePage() {
   const { t, lang } = useT()
@@ -55,6 +36,10 @@ export function ChallengePage() {
   const [busy, setBusy] = useState(false)
   const [swapping, setSwapping] = useState(null)
   const [confirmEnd, setConfirmEnd] = useState(false)
+  const confirmRef = useRef(null)
+  const newBtnRef = useRef(null)
+  // okienko „Chcesz zacząć coś nowego?”: fokus wchodzi do niego, a po „Zostaję” wraca na przycisk
+  useEffect(() => { if (confirmEnd) confirmRef.current?.focus() }, [confirmEnd])
 
   // menu przelicza kropkę „trening do zrobienia” przy każdej zmianie wyzwania
   useEffect(() => { if (challenge !== undefined) notifyChallengeChanged(challenge) }, [challenge])
@@ -189,7 +174,7 @@ export function ChallengePage() {
           </p>
         </div>
         {!confirmEnd && (
-          <button type="button" onClick={() => setConfirmEnd(true)} className="uui-button uui-button-secondary">
+          <button ref={newBtnRef} type="button" onClick={() => setConfirmEnd(true)} className="uui-button uui-button-secondary">
             <RotateCcw aria-hidden />
             {t('challenge.new')}
           </button>
@@ -198,13 +183,15 @@ export function ChallengePage() {
 
       {/* zamiast „zakończ”: spokojne pytanie z dwiema jasnymi odpowiedziami */}
       {confirmEnd && (
-        <div className="uui-panel flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5" role="alertdialog" aria-labelledby="new-ch-title">
+        <div ref={confirmRef} tabIndex={-1} className="uui-panel flex flex-wrap items-center justify-between gap-4 p-4 outline-none focus-visible:shadow-[0_0_0_2px_var(--uui-bg),0_0_0_4px_var(--uui-ring)] sm:px-5"
+          role="alertdialog" aria-labelledby="new-ch-title" aria-describedby="new-ch-lead"
+          onKeyDown={(e) => { if (e.key === 'Escape') { setConfirmEnd(false); setTimeout(() => newBtnRef.current?.focus()) } }}>
           <div className="flex min-w-0 flex-col gap-1">
             <span id="new-ch-title" className="text-base font-semibold text-[var(--uui-text-primary)]">{t('challenge.newTitle')}</span>
-            <span className="text-sm text-[var(--uui-text-tertiary)]">{t('challenge.newLead', { done: doneCount, total: training.length })}</span>
+            <span id="new-ch-lead" className="text-sm text-[var(--uui-text-tertiary)]">{t('challenge.newLead', { done: doneCount, total: training.length })}</span>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => setConfirmEnd(false)} className="uui-button uui-button-secondary">{t('challenge.keep')}</button>
+            <button type="button" onClick={() => { setConfirmEnd(false); setTimeout(() => newBtnRef.current?.focus()) }} className="uui-button uui-button-secondary">{t('challenge.keep')}</button>
             <button type="button" onClick={handleEnd} className="uui-button uui-button-primary">
               <Sparkles aria-hidden />
               {t('challenge.startNew')}
@@ -260,7 +247,7 @@ export function ChallengePage() {
                 <li key={d.day} className={`uui-panel flex flex-col gap-3 p-4 ${isToday ? 'shadow-[0_0_0_2px_var(--uui-border)]' : ''} ${d.done_at ? 'opacity-80' : ''}`}>
                   {head}
                   {v && !isMockVideo(v.id)
-                    ? <a href={youtubeUrl(v.id)} target="_blank" rel="noreferrer" className="rounded-lg outline-none focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">{thumb}</a>
+                    ? <a href={youtubeUrl(v.id)} target="_blank" rel="noreferrer" aria-label={t('challenge.openVideo', { title: v.title })} className="rounded-lg outline-none focus-visible:shadow-[0_0_0_4px_var(--uui-ring)]">{thumb}</a>
                     : thumb}
                   <div className="flex flex-col gap-1">
                     <span className="line-clamp-2 text-base leading-6 font-semibold text-[var(--uui-text-primary)]">{v ? glue(v.title) : t('history.videoGone')}</span>

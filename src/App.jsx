@@ -28,6 +28,7 @@ import { ChallengePage } from '@/pages/ChallengePage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { SessionPage } from '@/pages/SessionPage'
 import { MemojiSpinnerDemo } from '@/components/MemojiSpinner'
+import { PageTitle } from '@/components/PageTitle'
 
 const MAIN_ROUTES = { login: '/login', signup: '/signup' }
 
@@ -37,6 +38,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <TooltipProvider delayDuration={200}>
+          <PageTitle />
           <Routes>
             <Route element={<PublicOnlyRoute />}>
               {/* Główne logowanie = ekran z Figmy (sekcja Mata, 150:37): karuzela z ciepłymi zdjęciami */}

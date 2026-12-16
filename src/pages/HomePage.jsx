@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageShell } from '@/components/AppHeader'
+import { Segmented } from '@/components/Segmented'
 import { BallOverlay } from '@/components/FullPageSpinner'
 import { listVideos, recommend } from '@/lib/api'
 import { useT } from '@/lib/i18n'
@@ -82,26 +83,8 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span id="time-label" className="uui-label">{t('home.time')}</span>
-            <div className="inline-flex w-fit overflow-hidden rounded-lg border border-[var(--uui-border)] shadow-[var(--uui-shadow-xs)]" role="radiogroup" aria-labelledby="time-label">
-              {TIME_OPTIONS.map((value, i) => {
-                const on = maxMinutes === value
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => setMaxMinutes(value)}
-                    className={`h-10 px-4 text-sm font-semibold outline-none transition-colors focus-visible:z-10 focus-visible:shadow-[inset_0_0_0_2px_var(--uui-border)] ${i ? 'border-l border-[var(--uui-border)]' : ''} ${on ? 'bg-[var(--uui-bg-secondary)] text-[var(--uui-text-primary)]' : 'bg-[var(--uui-bg)] text-[var(--uui-text-secondary)] hover:bg-[var(--uui-bg-secondary)]'}`}
-                  >
-                    {value ? t('home.upTo', { n: value }) : t('home.noLimit')}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <Segmented id="time-label" label={t('home.time')} options={TIME_OPTIONS} value={maxMinutes} onChange={setMaxMinutes}
+            render={(v) => (v ? t('home.upTo', { n: v }) : t('home.noLimit'))} />
 
           <div>
             <button type="submit" disabled={busy || !mood.trim() || emptyLibrary} className="uui-button uui-button-primary uui-button-lg">
