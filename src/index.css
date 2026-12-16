@@ -334,6 +334,7 @@
   --uui-ring: #ebe9e5;
   --uui-error: #d92d20;
   --uui-favorite: #e31b54; /* Untitled UI Rose 600 — serce ulubionych */
+  --uui-dot: #b97a4a; /* karmel jak skórzane fotele na zdjęciach — kropka „trening do zrobienia” */
   --uui-shadow-xs: 0 1px 2px rgb(38 38 36 / 0.05);
   --uui-photo-bg: #f3c86e;
   --primary: #5b4a3d;
@@ -355,6 +356,7 @@
   --uui-ring: #3a3936;
   --uui-error: #f97066;
   --uui-favorite: #fd6f8e; /* Rose 400 */
+  --uui-dot: #d9a273; /* jaśniejszy karmel na ciemnym tle */
   --uui-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
   --uui-photo-bg: #3a2a12;
   --primary: #8a735f;

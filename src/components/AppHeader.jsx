@@ -34,7 +34,7 @@ export function AppHeader({ dark, onToggleTheme }) {
                 {t(l.label)}
                 {/* kropka jak powiadomienie w prawym górnym rogu: dzisiejszy trening z wyzwania czeka */}
                 {l.dot && challengeTodo && (
-                  <span className="absolute top-1 right-0.5 size-2 rounded-full bg-[var(--uui-favorite)] shadow-[0_0_0_2px_var(--uui-bg)]" role="img" aria-label={t('challenge.todoDot')} title={t('challenge.todoDot')} />
+                  <span className="absolute top-1 right-0.5 size-2 rounded-full bg-[var(--uui-dot)] shadow-[0_0_0_2px_var(--uui-bg)]" role="img" aria-label={t('challenge.todoDot')} title={t('challenge.todoDot')} />
                 )}
               </NavLink>
             ))}
