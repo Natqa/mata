@@ -148,7 +148,7 @@ export function ChallengePage() {
             </form>
           </section>
           <img src={photo} alt="" width={466} height={748}
-            className="hidden w-full rounded-3xl object-cover object-[50%_30%] lg:mt-[102px] lg:block lg:h-[max(360px,min(646px,calc(100svh-364px)))]" />
+            className="hidden w-full rounded-3xl object-cover object-bottom lg:mt-[102px] lg:block lg:h-[max(360px,min(646px,calc(100svh-364px)))]" />
         </div>
         {busy && <BallOverlay label={t('challenge.busy')} />}
       </PageShell>
