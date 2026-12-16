@@ -150,6 +150,7 @@ const DICT = {
   'challenge.undo': ['Cofnij', 'Undo'],
   'challenge.swap': ['Wymień', 'Swap'],
   'challenge.swapped': ['Wymieniono trening.', 'Workout swapped.'],
+  'challenge.todoDot': ['Dzisiejszy trening z wyzwania czeka na Ciebie', 'Today’s challenge workout is waiting'],
   'home.submit': ['Wybierz trening', 'Pick a workout'],
   'home.busy': ['AI wybiera trening…', 'AI is picking a workout…'],
 

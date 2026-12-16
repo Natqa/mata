@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { VideoThumb } from '@/components/Video'
 import { createChallenge, endChallenge, getChallenge, setChallengeDayDone, swapChallengeDay } from '@/lib/api'
 import { challengeDate, todayIndex } from '@/lib/challenge'
+import { notifyChallengeChanged } from '@/lib/challengeDot'
 import { isMockVideo, minutes, youtubeUrl } from '@/lib/format'
 import { locale, useT } from '@/lib/i18n'
 import { glue } from '@/lib/typography'
@@ -54,6 +55,9 @@ export function ChallengePage() {
   const [busy, setBusy] = useState(false)
   const [swapping, setSwapping] = useState(null)
   const [confirmEnd, setConfirmEnd] = useState(false)
+
+  // menu przelicza kropkę „trening do zrobienia” przy każdej zmianie wyzwania
+  useEffect(() => { if (challenge !== undefined) notifyChallengeChanged(challenge) }, [challenge])
 
   useEffect(() => {
     getChallenge().then(setChallenge).catch((err) => { toast.error(err.message); setChallenge(null) })
